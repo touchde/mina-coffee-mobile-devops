@@ -1,4 +1,4 @@
-# The Flutter app: format, analyze, and test it when flutter/ changes.
+# The Flutter app: format, analyze, and test it, then build it for Android and iOS, when flutter/ changes.
 name: Flutter
 
 on:
@@ -44,3 +44,53 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze
       - run: flutter test
+
+  android:
+    needs: flutter # build only what passed the checks
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: flutter
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6 # caches Gradle's downloads and build outputs
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+          channel: stable
+          cache: true
+      - run: flutter build apk
+      - run: flutter build appbundle
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: |
+            flutter/build/app/outputs/flutter-apk/app-release.apk
+            flutter/build/app/outputs/bundle/release/app-release.aab
+          retention-days: 14
+
+  ios:
+    needs: flutter
+    runs-on: macos-15 # iOS apps build only on macOS, with Xcode
+    defaults:
+      run:
+        working-directory: flutter
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+          channel: stable
+          cache: true
+      # No signing yet: this proves the iOS app builds. Signing comes in section 4.
+      - run: flutter build ios --release --no-codesign
+      - run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app Runner.app.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ios-unsigned
+          path: flutter/Runner.app.zip
+          retention-days: 14
