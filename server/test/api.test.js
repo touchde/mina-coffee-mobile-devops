@@ -21,10 +21,20 @@ test("the menu has six items", async () => {
 test("a member's order of two lattes and a croissant", async () => {
   const { data } = await graphql(
     makeApp(),
-    `mutation ($lines: [OrderLineInput!]!) {
-      placeOrder(customer: "Dara", member: true, lines: $lines) { id total }
-    }`,
-    { lines: [{ itemId: "latte", quantity: 2 }, { itemId: "croissant", quantity: 1 }] },
+    `
+      mutation ($lines: [OrderLineInput!]!) {
+        placeOrder(customer: "Dara", member: true, lines: $lines) {
+          id
+          total
+        }
+      }
+    `,
+    {
+      lines: [
+        { itemId: "latte", quantity: 2 },
+        { itemId: "croissant", quantity: 1 },
+      ],
+    },
   );
   // 2 × 5280 + 3520
   assert.deepEqual(data.placeOrder, { id: "ORD-1001", total: 14080 });
