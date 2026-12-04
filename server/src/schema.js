@@ -2,7 +2,7 @@
 import { createSchema } from "graphql-yoga";
 import { GraphQLError } from "graphql";
 import { MENU } from "./menu.js";
-import { unitPrice } from "./prices.js";
+import { MEMBER_DISCOUNT, unitPrice } from "./prices.js";
 
 const typeDefs = /* GraphQL */ `
   type MenuItem {
@@ -33,6 +33,8 @@ const typeDefs = /* GraphQL */ `
 
   type Query {
     menu: [MenuItem!]!
+    "The members' discount, in percent."
+    memberDiscount: Int!
     price(itemId: ID!, member: Boolean!): Int!
     order(id: ID!): Order
   }
@@ -57,6 +59,7 @@ export function makeSchema() {
     resolvers: {
       Query: {
         menu: () => MENU,
+        memberDiscount: () => Math.round(MEMBER_DISCOUNT * 100),
         price: (_, { itemId, member }) => unitPrice(findItem(itemId).price, member),
         order: (_, { id }) => orders.get(id) ?? null,
       },
