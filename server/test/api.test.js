@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { makeApp } from "../src/app.js";
 
@@ -12,40 +12,43 @@ async function graphql(app, query, variables) {
   return response.json();
 }
 
-test("the menu has six items", async () => {
-  const { data } = await graphql(makeApp(), "{ menu { id price } }");
-  assert.equal(data.menu.length, 6);
-  assert.deepEqual(data.menu[0], { id: "latte", price: 6000 });
-});
+// describe() makes a test suite: the JUnit report needs one around its tests.
+describe("the GraphQL API", () => {
+  test("the menu has six items", async () => {
+    const { data } = await graphql(makeApp(), "{ menu { id price } }");
+    assert.equal(data.menu.length, 6);
+    assert.deepEqual(data.menu[0], { id: "latte", price: 6000 });
+  });
 
-test("a member's order of two lattes and a croissant", async () => {
-  const { data } = await graphql(
-    makeApp(),
-    `
-      mutation ($lines: [OrderLineInput!]!) {
-        placeOrder(customer: "Dara", member: true, lines: $lines) {
-          id
-          total
+  test("a member's order of two lattes and a croissant", async () => {
+    const { data } = await graphql(
+      makeApp(),
+      `
+        mutation ($lines: [OrderLineInput!]!) {
+          placeOrder(customer: "Dara", member: true, lines: $lines) {
+            id
+            total
+          }
         }
-      }
-    `,
-    {
-      lines: [
-        { itemId: "latte", quantity: 2 },
-        { itemId: "croissant", quantity: 1 },
-      ],
-    },
-  );
-  // 2 × 5280 + 3520
-  assert.deepEqual(data.placeOrder, { id: "ORD-1001", total: 14080 });
-});
+      `,
+      {
+        lines: [
+          { itemId: "latte", quantity: 2 },
+          { itemId: "croissant", quantity: 1 },
+        ],
+      },
+    );
+    // 2 × 5280 + 3520
+    assert.deepEqual(data.placeOrder, { id: "ORD-1001", total: 14080 });
+  });
 
-test("an unknown item is an error", async () => {
-  const { errors } = await graphql(makeApp(), '{ price(itemId: "pizza", member: false) }');
-  assert.equal(errors[0].message, 'No menu item "pizza"');
-});
+  test("an unknown item is an error", async () => {
+    const { errors } = await graphql(makeApp(), '{ price(itemId: "pizza", member: false) }');
+    assert.equal(errors[0].message, 'No menu item "pizza"');
+  });
 
-test("the API reports the members' discount in percent", async () => {
-  const { data } = await graphql(makeApp(), "{ memberDiscount }");
-  assert.equal(data.memberDiscount, 20);
+  test("the API reports the members' discount in percent", async () => {
+    const { data } = await graphql(makeApp(), "{ memberDiscount }");
+    assert.equal(data.memberDiscount, 20);
+  });
 });
