@@ -2,14 +2,14 @@
 
 The real product of the Mobile DevOps book: a GraphQL server for Mina Coffee's menu and orders, and the apps that order from it. Every pipeline in the book runs here on GitHub Actions.
 
-| Folder          | What it is                                       | Arrives in |
-| --------------- | ------------------------------------------------ | ---------- |
-| `server/`       | The GraphQL API: menu, prices, orders (Node.js)  | Lesson 1   |
-| `flutter/`      | The ordering app for Android and iOS (Flutter)   | Lesson 1   |
-| `android/`      | A native Android app (Kotlin, Jetpack Compose)   | Lesson 6   |
-| `ios/`          | A native iOS app (Swift, SwiftUI)                | Lesson 6   |
-| `react-native/` | A React Native app (TypeScript, Expo)            | Lesson 7   |
-| `.github/`      | The workflows that build, test, sign, and ship   | Every lesson |
+| Folder          | What it is                                      | Arrives in   |
+| --------------- | ----------------------------------------------- | ------------ |
+| `server/`       | The GraphQL API: menu, prices, orders (Node.js) | Lesson 1     |
+| `flutter/`      | The ordering app for Android and iOS (Flutter)  | Lesson 1     |
+| `android/`      | A native Android app (Kotlin, Jetpack Compose)  | Lesson 9     |
+| `ios/`          | A native iOS app (Swift, SwiftUI)               | Lesson 9     |
+| `react-native/` | A React Native app (TypeScript, Expo)           | Lesson 10    |
+| `.github/`      | The workflows that build, test, sign, and ship  | Every lesson |
 
 The tag `lesson-N` is the repository as lesson N of the book leaves it: `git checkout lesson-1`.
 
