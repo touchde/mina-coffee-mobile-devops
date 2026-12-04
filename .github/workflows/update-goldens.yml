@@ -1,0 +1,26 @@
+# Golden files must be made on the system that compares them: CI's Linux runner.
+# Run it by hand on a branch (Actions → Update goldens → Run workflow), then download the "goldens" artifact.
+name: Update goldens
+
+on:
+  workflow_dispatch:
+
+jobs:
+  goldens:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: flutter
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+          channel: stable
+          cache: true
+      - run: flutter test --update-goldens --tags golden
+      - uses: actions/upload-artifact@v7
+        with:
+          name: goldens
+          path: flutter/test/goldens/
+          retention-days: 7
