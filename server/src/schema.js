@@ -24,6 +24,8 @@ const typeDefs = /* GraphQL */ `
     member: Boolean!
     lines: [OrderLine!]!
     total: Int!
+    "Minutes until the order is ready: 3 per item. Added in server 1.1.0; old apps never ask for it."
+    readyInMinutes: Int!
   }
 
   input OrderLineInput {
@@ -77,6 +79,7 @@ export function makeSchema() {
             member,
             lines: orderLines,
             total: orderLines.reduce((sum, line) => sum + line.price, 0),
+            readyInMinutes: 3 * orderLines.reduce((sum, line) => sum + line.quantity, 0),
           };
           orders.set(order.id, order);
           return order;
