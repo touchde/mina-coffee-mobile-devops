@@ -14,4 +14,7 @@ jobs:
       - uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: moderate
-          allow-licenses: MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, 0BSD, BlueOak-1.0.0, Python-2.0, CC0-1.0
+          # Ruby: the license of Ruby's own gems (permissive). MPL-2.0: copyleft per file only.
+          allow-licenses: MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, 0BSD, BlueOak-1.0.0, Python-2.0, CC0-1.0, Ruby, MPL-2.0
+          # Build tools only, never shipped in the app, whose license text the scanner could not name.
+          allow-dependencies-licenses: pkg:gem/fastlane-sirp, pkg:gem/nkf
