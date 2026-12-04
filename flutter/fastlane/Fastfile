@@ -18,6 +18,29 @@ def version_name
   flutter_version(pubspec_location: "pubspec.yaml")["version_name"]
 end
 
+# The stores' length limits for each listing file, in characters.
+LISTING_LIMITS = {
+  "android/en-US/title.txt" => 30,
+  "android/en-US/short_description.txt" => 80,
+  "android/en-US/full_description.txt" => 4000,
+  "android/en-US/changelogs/default.txt" => 500,
+  "ios/en-US/name.txt" => 30,
+  "ios/en-US/subtitle.txt" => 30,
+  "ios/en-US/description.txt" => 4000,
+  "ios/en-US/keywords.txt" => 100,
+  "ios/en-US/release_notes.txt" => 4000,
+}.freeze
+
+desc "Check the store listings in fastlane/metadata against the stores' limits"
+lane :check_listing do
+  too_long = LISTING_LIMITS.filter_map do |file, limit|
+    length = File.read("metadata/#{file}").strip.length # this lane's code runs in fastlane/
+    UI.message("#{file}: #{length} of #{limit}")
+    "#{file} (#{length} > #{limit})" if length > limit
+  end
+  UI.user_error!("Too long for the store: #{too_long.join(", ")}") unless too_long.empty?
+end
+
 desc "Print the version name and build number"
 lane :version do
   UI.message("Version #{version_name}, build #{build_number}")
@@ -37,6 +60,18 @@ platform :android do
            "--dart-define=APP_VERSION=#{name} (#{number})")
       end
     end
+  end
+
+  # Not run in this book's repository, which has no Google Play account. With one, store the
+  # service account's JSON key as the secret PLAY_JSON_KEY and call this lane after build.
+  desc "Upload the prod app bundle to Google Play's internal testing track"
+  lane :internal do
+    upload_to_play_store(
+      json_key_data: ENV.fetch("PLAY_JSON_KEY"),
+      track: "internal",
+      aab: "build/app/outputs/bundle/prodRelease/app-prod-release.aab", # actions run in flutter/
+      metadata_path: "fastlane/metadata/android", # the store listing and release notes
+    )
   end
 end
 
