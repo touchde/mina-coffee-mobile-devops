@@ -9,7 +9,7 @@ on:
     paths: ["server/**", ".github/workflows/server.yml"]
 
 jobs:
-  test:
+  server:
     runs-on: ubuntu-24.04
     defaults:
       run:

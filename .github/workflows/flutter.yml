@@ -9,7 +9,7 @@ on:
     paths: ["flutter/**", ".github/workflows/flutter.yml"]
 
 jobs:
-  test:
+  flutter:
     runs-on: ubuntu-24.04
     defaults:
       run:
