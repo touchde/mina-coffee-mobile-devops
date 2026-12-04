@@ -8,7 +8,7 @@
   "scripts": {
     "start": "node src/main.js",
     "test": "node --test",
-    "test:ci": "node --test --experimental-test-coverage --test-coverage-lines=90 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/junit.xml",
+    "test:ci": "mkdir -p reports && node --test --experimental-test-coverage --test-coverage-lines=90 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/junit.xml",
     "lint": "eslint .",
     "format:check": "prettier --check ."
   },
