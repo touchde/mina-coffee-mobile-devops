@@ -45,6 +45,8 @@ jobs:
         working-directory: server
     steps:
       - uses: actions/checkout@v7
+      # In a container, the files belong to another user than the container's root, and git refuses them.
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: node --version
       - run: npm ci
       - run: npm run format:check
