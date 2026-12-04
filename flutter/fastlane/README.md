@@ -13,6 +13,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 # Available Actions
 
+### check_listing
+
+```sh
+[bundle exec] fastlane check_listing
+```
+
+Check the store listings in fastlane/metadata against the stores' limits
+
 ### version
 
 ```sh

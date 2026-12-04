@@ -1,0 +1,6 @@
+# Files the image never needs: they would only make the build slower and the image bigger.
+node_modules
+test
+coverage
+reports
+Dockerfile

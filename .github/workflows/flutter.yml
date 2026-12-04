@@ -132,6 +132,8 @@ jobs:
         with:
           working-directory: flutter
           bundler-cache: true
+      # The store listings must fit the stores' limits before anything is built.
+      - run: bundle exec fastlane check_listing
       # The version from pubspec.yaml and the commit count as the build number (see the Fastfile).
       - run: bundle exec fastlane android build flavor:dev
       # A size budget: the APK may not grow past 50 MB without someone deciding it should.
