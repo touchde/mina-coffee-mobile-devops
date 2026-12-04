@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.2.1...flutter-v0.3.0) (2026-12-04)
+
+
+### Features
+
+* **flutter:** say when the order will be ready ([#22](https://github.com/touchde/mina-coffee-mobile-devops/issues/22)) ([8c0cec5](https://github.com/touchde/mina-coffee-mobile-devops/commit/8c0cec552361750361472c599fd5ef5d1e8d5f23))
+
 ## [0.2.1](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.2.0...flutter-v0.2.1) (2026-12-04)
 
 
