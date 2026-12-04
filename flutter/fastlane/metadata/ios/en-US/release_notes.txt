@@ -1,2 +1,2 @@
-The menu loads again, and orders go through.
-Tap the i button to see which version you have.
+The app now tells you when your order will be ready.
+Two lattes and a croissant: about 9 minutes.

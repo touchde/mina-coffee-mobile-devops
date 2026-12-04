@@ -42,6 +42,14 @@ Print the version name and build number
 
 Build the app bundle and APK of a flavor: fastlane android build flavor:prod
 
+### android internal
+
+```sh
+[bundle exec] fastlane android internal
+```
+
+Upload the prod app bundle to Google Play's internal testing track
+
 ----
 
 
