@@ -88,7 +88,7 @@ jobs:
           channel: stable
           cache: true
       # No signing yet: this proves the iOS app builds. Signing comes with the release keys.
-      - run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+      - run: flutter build ios --flavor dev --release --no-codesign --dart-define-from-file=config/dev.json --build-number=${{ github.run_number }}
       - run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app Runner.app.zip
       - uses: actions/upload-artifact@v7
         with:
