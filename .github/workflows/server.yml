@@ -25,7 +25,7 @@ jobs:
               - "server/**"
               - ".github/workflows/server.yml"
 
-  server:
+  tests:
     needs: changes
     # Skipped when nothing in server/ changed; a skipped job counts as passed.
     if: needs.changes.outputs.server == 'true'
@@ -36,7 +36,7 @@ jobs:
         node: [24, 26]
     name: server (Node.js ${{ matrix.node }})
     runs-on: ubuntu-24.04
-    container: node:${{ matrix.node }}-slim
+    container: node:${{ matrix.node }} # the full image: the test report needs git
     permissions:
       contents: read
       checks: write # the test report is published as a check
@@ -55,6 +55,15 @@ jobs:
       - uses: dorny/test-reporter@v3
         if: ${{ !cancelled() }}
         with:
-          name: Server tests
+          name: Server tests (Node.js ${{ matrix.node }})
           path: server/reports/junit.xml
           reporter: java-junit
+
+  # The required check "server": one result for the whole matrix, whose job names change with its versions.
+  server:
+    needs: tests
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "The tests ended with ${{ needs.tests.result }}"
+      - run: test "${{ needs.tests.result }}" = success || test "${{ needs.tests.result }}" = skipped
