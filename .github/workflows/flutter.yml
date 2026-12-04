@@ -115,6 +115,8 @@ jobs:
         working-directory: flutter
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history: the build number is the commit count
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -125,9 +127,13 @@ jobs:
           flutter-version: 3.50.0
           channel: stable
           cache: true
-      # The run number counts up by one for every run of this workflow: a new build number each time.
-      - run: flutter build apk --flavor dev --dart-define-from-file=config/dev.json --build-number=${{ github.run_number }}
-      - run: flutter build appbundle --flavor dev --dart-define-from-file=config/dev.json --build-number=${{ github.run_number }}
+      # Ruby and the gems in Gemfile.lock (fastlane), cached between runs.
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: flutter
+          bundler-cache: true
+      # The version from pubspec.yaml and the commit count as the build number (see the Fastfile).
+      - run: bundle exec fastlane android build flavor:dev
       # A size budget: the APK may not grow past 50 MB without someone deciding it should.
       - name: Check the APK size budget
         run: |
@@ -150,13 +156,20 @@ jobs:
         working-directory: flutter
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history: the build number is the commit count
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.50.0
           channel: stable
           cache: true
-      # No signing yet: this proves the iOS app builds. Signing comes with the release keys.
-      - run: flutter build ios --flavor dev --release --no-codesign --dart-define-from-file=config/dev.json --build-number=${{ github.run_number }}
+      # Ruby and the gems in Gemfile.lock (fastlane), cached between runs.
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: flutter
+          bundler-cache: true
+      # No signing yet: this proves the iOS app builds.
+      - run: bundle exec fastlane ios build flavor:dev
       - run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app Runner.app.zip
       - uses: actions/upload-artifact@v7
         with:
