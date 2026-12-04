@@ -34,3 +34,23 @@ test("an unknown item is an error", async () => {
   const { errors } = await graphql(makeApp(), '{ price(itemId: "pizza", member: false) }');
   assert.equal(errors[0].message, 'No menu item "pizza"');
 });
+
+test("a customer's orders, newest first", async () => {
+  const app = makeApp();
+  const order = `mutation ($customer: String!, $lines: [OrderLineInput!]!) {
+    placeOrder(customer: $customer, member: false, lines: $lines) { id }
+  }`;
+  await graphql(app, order, { customer: "Dara", lines: [{ itemId: "latte", quantity: 1 }] });
+  await graphql(app, order, { customer: "Sok", lines: [{ itemId: "mocha", quantity: 1 }] });
+  await graphql(app, order, { customer: "Dara", lines: [{ itemId: "croissant", quantity: 2 }] });
+
+  const { data } = await graphql(app, '{ orders(customer: "Dara") { id total placedAt } }');
+  assert.deepEqual(
+    data.orders.map((o) => [o.id, o.total]),
+    [
+      ["ORD-1003", 8800],
+      ["ORD-1001", 6600],
+    ],
+  );
+  assert.match(data.orders[0].placedAt, /^\d{4}-\d{2}-\d{2}T/);
+});
