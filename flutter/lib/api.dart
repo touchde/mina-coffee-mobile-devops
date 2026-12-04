@@ -66,6 +66,9 @@ class MinaApi {
       },
       body: jsonEncode({'query': query, 'variables': variables}),
     );
+    if (response.statusCode != 200) {
+      throw ApiException('Server error ${response.statusCode}');
+    }
     final body = jsonDecode(response.body) as Map<String, dynamic>;
     final errors = body['errors'] as List<dynamic>?;
     if (errors != null && errors.isNotEmpty) {
@@ -90,8 +93,9 @@ class MinaApi {
         r'mutation ($message: String!) { reportError(message: $message) }',
         {'message': message},
       );
-    } on Exception {
-      // No network or an old server: the report is lost, the app goes on.
+    } catch (_) {
+      // Anything at all (no network, a server error, an unexpected answer):
+      // the report is lost, the app goes on.
     }
   }
 
