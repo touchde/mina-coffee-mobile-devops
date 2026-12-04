@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.3.0...flutter-v0.4.0) (2026-12-04)
+
+
+### Features
+
+* **flutter:** remote flags, a required-update screen, and error reports ([#26](https://github.com/touchde/mina-coffee-mobile-devops/issues/26)) ([c725487](https://github.com/touchde/mina-coffee-mobile-devops/commit/c7254876f58e6be59baf92edeb55706a8d533157))
+
 ## [0.3.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.2.1...flutter-v0.3.0) (2026-12-04)
 
 
