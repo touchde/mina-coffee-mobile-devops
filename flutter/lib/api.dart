@@ -3,6 +3,9 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'app_config.dart';
+import 'app_version.dart';
+
 /// The server's address; change it with --dart-define=API_URL=...
 const apiUrl = String.fromEnvironment(
   'API_URL',
@@ -56,9 +59,16 @@ class MinaApi {
   ]) async {
     final response = await _client.post(
       Uri.parse(url),
-      headers: {'content-type': 'application/json'},
+      // The version lets the server count requests and errors per app version.
+      headers: {
+        'content-type': 'application/json',
+        'x-app-version': appVersion,
+      },
       body: jsonEncode({'query': query, 'variables': variables}),
     );
+    if (response.statusCode != 200) {
+      throw ApiException('Server error ${response.statusCode}');
+    }
     final body = jsonDecode(response.body) as Map<String, dynamic>;
     final errors = body['errors'] as List<dynamic>?;
     if (errors != null && errors.isNotEmpty) {
@@ -67,6 +77,26 @@ class MinaApi {
       );
     }
     return body['data'] as Map<String, dynamic>;
+  }
+
+  Future<AppConfig> appConfig() async {
+    final data = await _query(
+      '{ appConfig { flags { name enabled } minimumVersion } }',
+    );
+    return AppConfig.fromJson(data['appConfig'] as Map<String, dynamic>);
+  }
+
+  /// Sends an error the app caught to the server's log. Never throws: reporting must not crash.
+  Future<void> reportError(String message) async {
+    try {
+      await _query(
+        r'mutation ($message: String!) { reportError(message: $message) }',
+        {'message': message},
+      );
+    } catch (_) {
+      // Anything at all (no network, a server error, an unexpected answer):
+      // the report is lost, the app goes on.
+    }
   }
 
   Future<List<MenuItem>> menu() async {

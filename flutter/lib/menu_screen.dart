@@ -2,12 +2,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
+import 'app_config.dart';
 import 'app_version.dart';
 
 class MenuScreen extends StatefulWidget {
-  const MenuScreen({super.key, required this.api});
+  const MenuScreen({super.key, required this.api, required this.config});
 
   final MinaApi api;
+  final AppConfig config;
 
   @override
   State<MenuScreen> createState() => _MenuScreenState();
@@ -30,8 +32,10 @@ class _MenuScreenState extends State<MenuScreen> {
       );
       setState(() {
         _basket.clear();
-        _message =
-            '${order.id}: ${order.total} riel, ready in ${order.readyInMinutes} minutes';
+        // The flag "readyTime" can hide the ready time from the server, without a new app.
+        _message = widget.config.isEnabled('readyTime')
+            ? '${order.id}: ${order.total} riel, ready in ${order.readyInMinutes} minutes'
+            : '${order.id}: ${order.total} riel';
       });
     } on Exception catch (error) {
       setState(() => _message = 'Could not order: $error');
