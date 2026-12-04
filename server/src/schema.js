@@ -3,6 +3,7 @@ import { createSchema } from "graphql-yoga";
 import { GraphQLError } from "graphql";
 import { MENU } from "./menu.js";
 import { MEMBER_DISCOUNT, unitPrice } from "./prices.js";
+import { appVersionOf } from "./app-version.js";
 
 const typeDefs = /* GraphQL */ `
   type MenuItem {
@@ -33,7 +34,21 @@ const typeDefs = /* GraphQL */ `
     quantity: Int!
   }
 
+  "A feature flag: the app shows the feature only when it is enabled."
+  type Flag {
+    name: String!
+    enabled: Boolean!
+  }
+
+  "What the app asks for when it starts. Added in server 1.2.0."
+  type AppConfig {
+    flags: [Flag!]!
+    "Apps older than this must be updated before they can order."
+    minimumVersion: String!
+  }
+
   type Query {
+    appConfig: AppConfig!
     menu: [MenuItem!]!
     "The members' discount, in percent."
     memberDiscount: Int!
@@ -43,6 +58,8 @@ const typeDefs = /* GraphQL */ `
 
   type Mutation {
     placeOrder(customer: String!, member: Boolean!, lines: [OrderLineInput!]!): Order!
+    "An error the app caught, written to the server's log."
+    reportError(message: String!): Boolean!
   }
 `;
 
@@ -52,7 +69,7 @@ function findItem(id) {
   return item;
 }
 
-export function makeSchema() {
+export function makeSchema({ config, log }) {
   const orders = new Map();
   let next = 1001;
 
@@ -60,12 +77,20 @@ export function makeSchema() {
     typeDefs,
     resolvers: {
       Query: {
+        appConfig: () => ({
+          flags: Object.entries(config.flags).map(([name, enabled]) => ({ name, enabled })),
+          minimumVersion: config.minimumAppVersion,
+        }),
         menu: () => MENU,
         memberDiscount: () => Math.round(MEMBER_DISCOUNT * 100),
         price: (_, { itemId, member }) => unitPrice(findItem(itemId).price, member),
         order: (_, { id }) => orders.get(id) ?? null,
       },
       Mutation: {
+        reportError: (_, { message }, { request }) => {
+          log({ type: "app-error", app: appVersionOf(request), message });
+          return true;
+        },
         placeOrder: (_, { customer, member, lines }) => {
           if (lines.length === 0) throw new GraphQLError("An order needs at least one item");
           const orderLines = lines.map(({ itemId, quantity }) => {
