@@ -1,0 +1,20 @@
+# On every push to main, release-please reads the new Conventional Commits and keeps a
+# release pull request up to date: the next version, and a changelog. Merging that pull
+# request tags the release and publishes it on GitHub's Releases page.
+name: Release please
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  release-please:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # tags, releases, and the release branch
+      pull-requests: write # the release pull request
+    steps:
+      - uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
