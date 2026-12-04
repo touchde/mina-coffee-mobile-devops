@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "12e519f",
+  "include-component-in-tag": true,
+  "packages": {
+    "flutter": {
+      "release-type": "dart",
+      "component": "flutter",
+      "changelog-path": "CHANGELOG.md"
+    },
+    "server": {
+      "release-type": "node",
+      "component": "server",
+      "changelog-path": "CHANGELOG.md"
+    }
+  }
+}
