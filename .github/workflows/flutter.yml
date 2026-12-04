@@ -58,6 +58,13 @@ jobs:
         with:
           path: flutter/coverage/lcov.info
           min_coverage: 85
+      # When a golden test fails, Flutter writes the expected, actual, and difference images here.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: golden-failures
+          path: flutter/test/failures/
+          retention-days: 7
 
   emulator:
     needs: flutter
