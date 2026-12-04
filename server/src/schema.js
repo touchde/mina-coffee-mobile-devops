@@ -24,6 +24,8 @@ const typeDefs = /* GraphQL */ `
     member: Boolean!
     lines: [OrderLine!]!
     total: Int!
+    "When the order was placed, as an ISO 8601 time."
+    placedAt: String!
   }
 
   input OrderLineInput {
@@ -37,6 +39,8 @@ const typeDefs = /* GraphQL */ `
     memberDiscount: Int!
     price(itemId: ID!, member: Boolean!): Int!
     order(id: ID!): Order
+    "A customer's orders, newest first."
+    orders(customer: String!): [Order!]!
   }
 
   type Mutation {
@@ -62,6 +66,8 @@ export function makeSchema() {
         memberDiscount: () => Math.round(MEMBER_DISCOUNT * 100),
         price: (_, { itemId, member }) => unitPrice(findItem(itemId).price, member),
         order: (_, { id }) => orders.get(id) ?? null,
+        orders: (_, { customer }) =>
+          [...orders.values()].filter((order) => order.customer === customer).reverse(),
       },
       Mutation: {
         placeOrder: (_, { customer, member, lines }) => {
@@ -77,6 +83,7 @@ export function makeSchema() {
             member,
             lines: orderLines,
             total: orderLines.reduce((sum, line) => sum + line.price, 0),
+            placedAt: new Date().toISOString(),
           };
           orders.set(order.id, order);
           return order;
