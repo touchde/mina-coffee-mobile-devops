@@ -33,7 +33,8 @@ platform :android do
       %w[appbundle apk].each do |target|
         sh("flutter", "build", target, "--flavor", flavor,
            "--dart-define-from-file=config/#{flavor}.json",
-           "--build-name=#{name}", "--build-number=#{number}")
+           "--build-name=#{name}", "--build-number=#{number}",
+           "--dart-define=APP_VERSION=#{name} (#{number})")
       end
     end
   end
@@ -48,7 +49,8 @@ platform :ios do
     in_project do
       sh("flutter", "build", "ios", "--flavor", flavor, "--release", "--no-codesign",
          "--dart-define-from-file=config/#{flavor}.json",
-         "--build-name=#{name}", "--build-number=#{number}")
+         "--build-name=#{name}", "--build-number=#{number}",
+         "--dart-define=APP_VERSION=#{name} (#{number})")
     end
   end
 end

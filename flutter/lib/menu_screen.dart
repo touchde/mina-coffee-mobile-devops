@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
+import 'app_version.dart';
 
 class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key, required this.api});
@@ -39,7 +40,21 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mina Coffee')),
+      appBar: AppBar(
+        title: const Text('Mina Coffee'),
+        actions: [
+          // The version, for support and testers: "Which version do you have?"
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            tooltip: 'About',
+            onPressed: () => showAboutDialog(
+              context: context,
+              applicationName: 'Mina Coffee',
+              applicationVersion: appVersion,
+            ),
+          ),
+        ],
+      ),
       body: FutureBuilder(
         future: _menu,
         builder: (context, snapshot) {

@@ -20,4 +20,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ORD-1001: 14080 riel'), findsOneWidget);
   });
+
+  testWidgets('the About dialog shows the version', (tester) async {
+    await tester.pumpWidget(MinaCoffeeApp(api: MinaApi(client: fakeServer())));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('About'));
+    await tester.pumpAndSettle();
+    expect(find.text('development build'), findsOneWidget);
+  });
 }
