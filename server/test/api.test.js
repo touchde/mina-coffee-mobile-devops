@@ -51,4 +51,24 @@ describe("the GraphQL API", () => {
     const { data } = await graphql(makeApp(), "{ memberDiscount }");
     assert.equal(data.memberDiscount, 20);
   });
+
+  test("an order says when it is ready: 3 minutes per item", async () => {
+    const { data } = await graphql(
+      makeApp(),
+      `
+        mutation ($lines: [OrderLineInput!]!) {
+          placeOrder(customer: "Sophea", member: false, lines: $lines) {
+            readyInMinutes
+          }
+        }
+      `,
+      {
+        lines: [
+          { itemId: "latte", quantity: 2 },
+          { itemId: "croissant", quantity: 1 },
+        ],
+      },
+    );
+    assert.equal(data.placeOrder.readyInMinutes, 9);
+  });
 });
