@@ -30,6 +30,9 @@ jobs:
     # Skipped when nothing in server/ changed; a skipped job counts as passed.
     if: needs.changes.outputs.server == 'true'
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      checks: write # the test report is published as a check
     defaults:
       run:
         working-directory: server
@@ -41,4 +44,14 @@ jobs:
           cache: npm
           cache-dependency-path: server/package-lock.json
       - run: npm ci
-      - run: npm test
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm audit --audit-level=high # fail on known high or critical vulnerabilities
+      # Tests with a coverage minimum (90% of lines) and a JUnit results file.
+      - run: npm run test:ci
+      - uses: dorny/test-reporter@v3
+        if: ${{ !cancelled() }}
+        with:
+          name: Server tests
+          path: server/reports/junit.xml
+          reporter: java-junit
