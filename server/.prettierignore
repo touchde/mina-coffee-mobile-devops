@@ -2,3 +2,5 @@ node_modules/
 coverage/
 reports/
 package-lock.json
+# Written by release-please, in its own layout
+CHANGELOG.md
