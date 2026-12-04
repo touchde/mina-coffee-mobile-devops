@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.2.0...flutter-v0.2.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **android:** let release builds use the network ([#16](https://github.com/touchde/mina-coffee-mobile-devops/issues/16)) ([5ff1071](https://github.com/touchde/mina-coffee-mobile-devops/commit/5ff10714836a45eec0e3ee977fcf889ac0b0a387))
+
 ## [0.2.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.1.0...flutter-v0.2.0) (2026-12-04)
 
 
