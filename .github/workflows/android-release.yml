@@ -32,6 +32,11 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # Ruby and the gems in Gemfile.lock (fastlane), cached between runs.
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: flutter
+          bundler-cache: true
       # The keystore is stored as base64 text; write it to the runner's temporary folder.
       - name: Write the upload keystore
         env:
@@ -42,9 +47,7 @@ jobs:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: upload
-        run: |
-          flutter build appbundle --flavor prod --dart-define-from-file=config/prod.json --build-number=${{ github.run_number }}
-          flutter build apk --flavor prod --dart-define-from-file=config/prod.json --build-number=${{ github.run_number }}
+        run: bundle exec fastlane android build flavor:prod
       # Fails if the APK is not signed by the upload key.
       - name: Check the signature
         run: |

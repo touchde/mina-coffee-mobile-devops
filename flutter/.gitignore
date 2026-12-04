@@ -47,3 +47,8 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 /reports/
+
+# Ruby gems installed for this project, and fastlane output
+/.bundle/
+/vendor/
+/fastlane/report.xml
