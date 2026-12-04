@@ -8,7 +8,7 @@ MockClient fakeServer() => MockClient((request) async {
   final query = jsonDecode(request.body)['query'] as String;
   if (query.contains('placeOrder')) {
     return http.Response(
-      '{"data":{"placeOrder":{"id":"ORD-1001","total":14080}}}',
+      '{"data":{"placeOrder":{"id":"ORD-1001","total":14080,"readyInMinutes":9}}}',
       200,
     );
   }

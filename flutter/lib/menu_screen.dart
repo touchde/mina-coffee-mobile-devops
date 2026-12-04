@@ -30,7 +30,8 @@ class _MenuScreenState extends State<MenuScreen> {
       );
       setState(() {
         _basket.clear();
-        _message = '${order.id}: ${order.total} riel';
+        _message =
+            '${order.id}: ${order.total} riel, ready in ${order.readyInMinutes} minutes';
       });
     } on Exception catch (error) {
       setState(() => _message = 'Could not order: $error');
