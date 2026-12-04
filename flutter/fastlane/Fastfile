@@ -69,8 +69,8 @@ platform :android do
     upload_to_play_store(
       json_key_data: ENV.fetch("PLAY_JSON_KEY"),
       track: "internal",
-      aab: "../build/app/outputs/bundle/prodRelease/app-prod-release.aab",
-      metadata_path: "fastlane/metadata/android", # listings and release notes, from topic 21
+      aab: "build/app/outputs/bundle/prodRelease/app-prod-release.aab", # actions run in flutter/
+      metadata_path: "fastlane/metadata/android", # the store listing and release notes
     )
   end
 end
