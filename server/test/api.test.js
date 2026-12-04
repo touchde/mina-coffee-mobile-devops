@@ -34,3 +34,8 @@ test("an unknown item is an error", async () => {
   const { errors } = await graphql(makeApp(), '{ price(itemId: "pizza", member: false) }');
   assert.equal(errors[0].message, 'No menu item "pizza"');
 });
+
+test("the API reports the members' discount in percent", async () => {
+  const { data } = await graphql(makeApp(), "{ memberDiscount }");
+  assert.equal(data.memberDiscount, 20);
+});
