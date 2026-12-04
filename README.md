@@ -17,7 +17,8 @@ The tag `lesson-N` is the repository as lesson N of the book leaves it: `git che
 
 ```sh
 cd server && npm install && npm start          # http://localhost:4000/graphql
-cd flutter && flutter run                      # Android emulator: --dart-define=API_URL=http://10.0.2.2:4000/graphql
+adb reverse tcp:4000 tcp:4000                  # Android emulator only: its localhost:4000 is now your computer's
+cd flutter && flutter run --flavor dev --dart-define-from-file=config/dev.json
 ```
 
 Prices are whole riel: latte 6000, mocha 6500, Americano 5000, green tea and jasmine tea 4500, croissant 4000. Members get 20% off, then 10% tax.

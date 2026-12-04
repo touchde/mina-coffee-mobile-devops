@@ -1,0 +1,25 @@
+# Pull request titles become commit messages on main (squash merges), so they follow Conventional Commits:
+# "feat(server): add the order history", "fix(flutter): round prices", "ci: cache Gradle".
+name: Pull request title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  title:
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: amannn/action-semantic-pull-request@v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          scopes: |
+            server
+            flutter
+            android
+            ios
+            react-native
+          requireScope: false
