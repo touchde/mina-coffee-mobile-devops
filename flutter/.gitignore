@@ -52,3 +52,5 @@ app.*.map.json
 /.bundle/
 /vendor/
 /fastlane/report.xml
+/first-try.log
+/second-try.log
