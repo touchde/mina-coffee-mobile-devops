@@ -63,14 +63,15 @@ jobs:
           flutter-version: 3.50.0
           channel: stable
           cache: true
-      - run: flutter build apk
-      - run: flutter build appbundle
+      # The run number counts up by one for every run of this workflow: a new build number each time.
+      - run: flutter build apk --flavor dev --dart-define-from-file=config/dev.json --build-number=${{ github.run_number }}
+      - run: flutter build appbundle --flavor dev --dart-define-from-file=config/dev.json --build-number=${{ github.run_number }}
       - uses: actions/upload-artifact@v7
         with:
-          name: android
+          name: android-dev-${{ github.run_number }}
           path: |
-            flutter/build/app/outputs/flutter-apk/app-release.apk
-            flutter/build/app/outputs/bundle/release/app-release.aab
+            flutter/build/app/outputs/flutter-apk/app-dev-release.apk
+            flutter/build/app/outputs/bundle/devRelease/app-dev-release.aab
           retention-days: 14
 
   ios:
@@ -87,10 +88,10 @@ jobs:
           channel: stable
           cache: true
       # No signing yet: this proves the iOS app builds. Signing comes in section 4.
-      - run: flutter build ios --release --no-codesign
+      - run: flutter build ios --flavor dev --release --no-codesign --dart-define-from-file=config/dev.json --build-number=${{ github.run_number }}
       - run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app Runner.app.zip
       - uses: actions/upload-artifact@v7
         with:
-          name: ios-unsigned
+          name: ios-unsigned-${{ github.run_number }}
           path: flutter/Runner.app.zip
           retention-days: 14

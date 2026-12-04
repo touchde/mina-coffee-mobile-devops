@@ -29,6 +29,24 @@ android {
         versionName = flutter.versionName
     }
 
+    // Two flavors: dev talks to a server on the developer's computer, prod to the real one.
+    // Both can be installed side by side, because dev's application ID ends in ".dev".
+    buildFeatures {
+        resValues = true // lets each flavor set its own app name
+    }
+    flavorDimensions += "environment"
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "Mina Coffee Dev")
+        }
+        create("prod") {
+            dimension = "environment"
+            resValue("string", "app_name", "Mina Coffee")
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
