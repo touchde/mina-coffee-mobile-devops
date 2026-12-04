@@ -1,0 +1,20 @@
+{
+  "@@locale": "en",
+  "member": "Member (20% off)",
+  "price": "{price} riel",
+  "@price": { "placeholders": { "price": { "type": "int" } } },
+  "orderButton": "Order {count}",
+  "@orderButton": { "placeholders": { "count": { "type": "int" } } },
+  "orderPlaced": "{id}: {total} riel",
+  "@orderPlaced": { "placeholders": { "id": { "type": "String" }, "total": { "type": "int" } } },
+  "orderFailed": "Could not order: {error}",
+  "@orderFailed": { "placeholders": { "error": { "type": "String" } } },
+  "menuNotAvailable": "Menu not available: {error}",
+  "@menuNotAvailable": { "placeholders": { "error": { "type": "String" } } },
+  "yourOrders": "Your orders",
+  "noOrders": "No orders yet",
+  "ordersNotAvailable": "Orders not available: {error}",
+  "@ordersNotAvailable": { "placeholders": { "error": { "type": "String" } } },
+  "itemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemCount": { "placeholders": { "count": { "type": "int" } } }
+}

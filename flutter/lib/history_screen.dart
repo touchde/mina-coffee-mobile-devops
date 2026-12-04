@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
+import 'l10n/app_localizations.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key, required this.api, required this.customer});
@@ -11,14 +12,15 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Your orders')),
+      appBar: AppBar(title: Text(text.yourOrders)),
       body: FutureBuilder(
         future: api.orders(customer),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(
-              child: Text('Orders not available: ${snapshot.error}'),
+              child: Text(text.ordersNotAvailable('${snapshot.error}')),
             );
           }
           final orders = snapshot.data;
@@ -26,17 +28,15 @@ class HistoryScreen extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           if (orders.isEmpty) {
-            return const Center(child: Text('No orders yet'));
+            return Center(child: Text(text.noOrders));
           }
           return ListView(
             children: [
               for (final order in orders)
                 ListTile(
                   title: Text(order.id),
-                  subtitle: Text(
-                    order.items == 1 ? '1 item' : '${order.items} items',
-                  ),
-                  trailing: Text('${order.total} riel'),
+                  subtitle: Text(text.itemCount(order.items)),
+                  trailing: Text(text.price(order.total)),
                 ),
             ],
           );
