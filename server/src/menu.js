@@ -1,4 +1,4 @@
-// The menu. Images are free-licensed photos served by the app itself.
+// The menu. Prices are whole riel.
 export const MENU = [
   { id: "latte", name: "Latte", price: 6000, category: "Coffee" },
   { id: "mocha", name: "Mocha", price: 6500, category: "Coffee" },
