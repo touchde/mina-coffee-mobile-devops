@@ -24,10 +24,15 @@ class MenuItem {
 }
 
 class PlacedOrder {
-  const PlacedOrder({required this.id, required this.total});
+  const PlacedOrder({
+    required this.id,
+    required this.total,
+    required this.readyInMinutes,
+  });
 
   final String id;
   final int total;
+  final int readyInMinutes;
 }
 
 class ApiException implements Exception {
@@ -80,7 +85,11 @@ class MinaApi {
     final data = await _query(
       r'''
       mutation ($customer: String!, $member: Boolean!, $lines: [OrderLineInput!]!) {
-        placeOrder(customer: $customer, member: $member, lines: $lines) { id total }
+        placeOrder(customer: $customer, member: $member, lines: $lines) {
+          id
+          total
+          readyInMinutes
+        }
       }''',
       {
         'customer': customer,
@@ -92,6 +101,10 @@ class MinaApi {
       },
     );
     final order = data['placeOrder'] as Map<String, dynamic>;
-    return PlacedOrder(id: order['id'] as String, total: order['total'] as int);
+    return PlacedOrder(
+      id: order['id'] as String,
+      total: order['total'] as int,
+      readyInMinutes: order['readyInMinutes'] as int, // needs server 1.1.0
+    );
   }
 }

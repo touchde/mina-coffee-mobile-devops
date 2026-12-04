@@ -18,7 +18,10 @@ void main() {
 
     await tester.tap(find.text('Order 3'));
     await tester.pumpAndSettle();
-    expect(find.text('ORD-1001: 14080 riel'), findsOneWidget);
+    expect(
+      find.text('ORD-1001: 14080 riel, ready in 9 minutes'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the About dialog shows the version', (tester) async {
