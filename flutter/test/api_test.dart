@@ -53,4 +53,11 @@ void main() {
       ),
     );
   });
+
+  test('reads the order history and counts the items', () async {
+    final orders = await MinaApi(client: fakeServer()).orders('Dara');
+    expect(orders.map((order) => order.id), ['ORD-1002', 'ORD-1001']);
+    expect(orders.last.items, 3);
+    expect(orders.last.placedAt, DateTime.utc(2026, 12, 4, 8, 30));
+  });
 }

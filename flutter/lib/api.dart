@@ -30,6 +30,31 @@ class PlacedOrder {
   final int total;
 }
 
+/// An order from the customer's history.
+class PastOrder {
+  const PastOrder({
+    required this.id,
+    required this.total,
+    required this.items,
+    required this.placedAt,
+  });
+
+  final String id;
+  final int total;
+  final int items; // how many things were ordered, all lines together
+  final DateTime placedAt;
+
+  factory PastOrder.fromJson(Map<String, dynamic> json) => PastOrder(
+    id: json['id'] as String,
+    total: json['total'] as int,
+    items: (json['lines'] as List<dynamic>).fold(
+      0,
+      (sum, line) => sum + ((line as Map<String, dynamic>)['quantity'] as int),
+    ),
+    placedAt: DateTime.parse(json['placedAt'] as String),
+  );
+}
+
 class ApiException implements Exception {
   ApiException(this.message);
   final String message;
@@ -93,5 +118,19 @@ class MinaApi {
     );
     final order = data['placeOrder'] as Map<String, dynamic>;
     return PlacedOrder(id: order['id'] as String, total: order['total'] as int);
+  }
+
+  /// The customer's orders, newest first.
+  Future<List<PastOrder>> orders(String customer) async {
+    final data = await _query(
+      r'''
+      query ($customer: String!) {
+        orders(customer: $customer) { id total placedAt lines { quantity } }
+      }''',
+      {'customer': customer},
+    );
+    return (data['orders'] as List<dynamic>)
+        .map((order) => PastOrder.fromJson(order as Map<String, dynamic>))
+        .toList();
   }
 }

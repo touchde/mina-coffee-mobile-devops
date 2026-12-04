@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
+import 'history_screen.dart';
 
 class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key, required this.api});
@@ -39,7 +40,21 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mina Coffee')),
+      appBar: AppBar(
+        title: const Text('Mina Coffee'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.receipt_long),
+            tooltip: 'Your orders',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    HistoryScreen(api: widget.api, customer: 'Dara'),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: FutureBuilder(
         future: _menu,
         builder: (context, snapshot) {
