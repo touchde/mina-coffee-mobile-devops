@@ -1,2 +1,2 @@
-The app now tells you when your order will be ready.
-Two lattes and a croissant: about 9 minutes.
+Faster fixes: we can now switch features on and off without an update.
+If your version is too old to order, the app tells you to update.
