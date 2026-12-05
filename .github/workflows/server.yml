@@ -1,4 +1,4 @@
-# The GraphQL server: install and test it when server/ changes.
+# The GraphQL server: check and test it on every supported Node.js version when server/ changes.
 name: Server
 
 on:
@@ -25,11 +25,18 @@ jobs:
               - "server/**"
               - ".github/workflows/server.yml"
 
-  server:
+  tests:
     needs: changes
     # Skipped when nothing in server/ changed; a skipped job counts as passed.
     if: needs.changes.outputs.server == 'true'
+    # Every Node.js version the server supports (package.json: "node": ">=24"), each in its own container.
+    strategy:
+      fail-fast: false # finish every version, even when one fails
+      matrix:
+        node: [24, 26]
+    name: server (Node.js ${{ matrix.node }})
     runs-on: ubuntu-24.04
+    container: node:${{ matrix.node }} # the official image: Node.js, npm, and git
     permissions:
       contents: read
       checks: write # for the test reporter; its table appears on the run's summary page
@@ -38,11 +45,9 @@ jobs:
         working-directory: server
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: npm
-          cache-dependency-path: server/package-lock.json
+      # In a container, the files belong to another user than the container's root, and git refuses them.
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: node --version
       - run: npm ci
       # Quality gates: each step fails the job, and so the pull request, on its own.
       - run: npm run format:check
@@ -53,6 +58,15 @@ jobs:
       - uses: dorny/test-reporter@v3
         if: ${{ !cancelled() }} # report failed tests too
         with:
-          name: Server tests
+          name: Server tests (Node.js ${{ matrix.node }})
           path: server/reports/junit.xml
           reporter: java-junit
+
+  # The required check "server": one result for the whole matrix, whose job names change with its versions.
+  server:
+    needs: tests
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "The tests ended with ${{ needs.tests.result }}"
+      - run: test "${{ needs.tests.result }}" = success || test "${{ needs.tests.result }}" = skipped
