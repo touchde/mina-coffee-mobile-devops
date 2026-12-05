@@ -83,4 +83,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String signInFailed(String error) {
     return 'Could not sign in: $error';
   }
+
+  @override
+  String updateRequired(String version) {
+    return 'This version ($version) can no longer order. Please update Mina Coffee.';
+  }
 }
