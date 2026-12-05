@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'api.dart';
 import 'app_config.dart';
 import 'app_version.dart';
+import 'basket_store.dart';
 import 'history_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'sign_in_screen.dart';
@@ -15,11 +16,13 @@ class MenuScreen extends StatefulWidget {
     required this.api,
     required this.tokenStore,
     this.version = appVersion,
+    required this.basketStore,
   });
 
   final MinaApi api;
   final TokenStore tokenStore;
   final String version;
+  final BasketStore basketStore;
 
   @override
   State<MenuScreen> createState() => _MenuScreenState();
@@ -49,6 +52,23 @@ class _MenuScreenState extends State<MenuScreen> {
     } on Exception {
       // Keep the defaults.
     }
+    await _restoreBasket();
+  }
+
+  // The basket from the last launch, unless the server switched the flag off: then the saved
+  // basket is deleted, so whatever is wrong with it is gone too.
+  Future<void> _restoreBasket() async {
+    if (!_config.isEnabled('savedBasket')) {
+      await widget.basketStore.write({});
+      return;
+    }
+    final saved = await widget.basketStore.read();
+    if (saved.isNotEmpty && mounted) setState(() => _basket.addAll(saved));
+  }
+
+  // Called after every change to the basket.
+  void _saveBasket() {
+    if (_config.isEnabled('savedBasket')) widget.basketStore.write(_basket);
   }
 
   // A token stored by an earlier launch signs the member in again, if the server still accepts it.
@@ -92,6 +112,7 @@ class _MenuScreenState extends State<MenuScreen> {
       final order = await widget.api.placeOrder(quantities: _basket);
       setState(() {
         _basket.clear();
+        _saveBasket();
         _message = AppLocalizations.of(context)
             .orderPlaced(order.id, order.total, order.readyInMinutes);
       });
@@ -187,6 +208,7 @@ class _MenuScreenState extends State<MenuScreen> {
                   trailing: Text('${_basket[item.id] ?? 0}'),
                   onTap: () => setState(() {
                     _basket.update(item.id, (n) => n + 1, ifAbsent: () => 1);
+                    _saveBasket();
                     _message = null;
                   }),
                 ),

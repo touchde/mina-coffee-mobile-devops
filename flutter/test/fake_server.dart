@@ -5,9 +5,11 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-/// [minimumVersion] is the oldest version the server lets order; [seen] receives every request.
+/// [minimumVersion] is the oldest version the server lets order, [savedBasket] its flag;
+/// [seen] receives every request.
 MockClient fakeServer({
   String minimumVersion = '0.0.0',
+  bool savedBasket = true,
   void Function(http.Request request)? seen,
 }) => MockClient((request) async {
   seen?.call(request);
@@ -16,7 +18,7 @@ MockClient fakeServer({
   final signedIn = request.headers['authorization'] == 'Bearer token-dara';
   if (query.contains('appConfig')) {
     return http.Response(
-      '{"data":{"appConfig":{"flags":[{"name":"savedBasket","enabled":true}],'
+      '{"data":{"appConfig":{"flags":[{"name":"savedBasket","enabled":$savedBasket}],'
       '"minimumVersion":"$minimumVersion"}}}',
       200,
     );

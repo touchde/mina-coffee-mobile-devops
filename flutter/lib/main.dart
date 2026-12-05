@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
 import 'app_version.dart';
+import 'basket_store.dart';
 import 'l10n/app_localizations.dart';
 import 'menu_screen.dart';
 import 'token_store.dart';
@@ -19,7 +20,13 @@ void main() {
     api.reportError('$error');
     return false; // not handled here: still printed
   };
-  runApp(MinaCoffeeApp(api: api, tokenStore: SecureTokenStore()));
+  runApp(
+    MinaCoffeeApp(
+      api: api,
+      tokenStore: SecureTokenStore(),
+      basketStore: PrefsBasketStore(),
+    ),
+  );
 }
 
 class MinaCoffeeApp extends StatelessWidget {
@@ -29,6 +36,7 @@ class MinaCoffeeApp extends StatelessWidget {
     required this.tokenStore,
     this.locale,
     this.version = appVersion,
+    this.basketStore,
   });
 
   final MinaApi api;
@@ -39,6 +47,9 @@ class MinaCoffeeApp extends StatelessWidget {
 
   /// This build's version, compared with the oldest version the server accepts.
   final String version;
+
+  /// Where the basket is kept between launches; null keeps it in memory only (tests).
+  final BasketStore? basketStore;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +63,12 @@ class MinaCoffeeApp extends StatelessWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: MenuScreen(api: api, tokenStore: tokenStore, version: version),
+      home: MenuScreen(
+        api: api,
+        tokenStore: tokenStore,
+        version: version,
+        basketStore: basketStore ?? MemoryBasketStore(),
+      ),
     );
   }
 }
