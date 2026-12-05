@@ -19,13 +19,14 @@ void main() {
     final client = MockClient((request) async {
       sent = jsonDecode(request.body) as Map<String, dynamic>;
       return http.Response(
-        '{"data":{"placeOrder":{"id":"ORD-1001","total":14080}}}',
+        '{"data":{"placeOrder":{"id":"ORD-1001","total":14080,"readyInMinutes":9}}}',
         200,
       );
     });
     final order = await MinaApi(client: client)
         .placeOrder(quantities: {'latte': 2, 'croissant': 1});
     expect(order.id, 'ORD-1001');
+    expect(order.readyInMinutes, 9);
     expect(sent['variables']['lines'], [
       {'itemId': 'latte', 'quantity': 2},
       {'itemId': 'croissant', 'quantity': 1},

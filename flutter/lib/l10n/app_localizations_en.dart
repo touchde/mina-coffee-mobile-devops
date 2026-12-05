@@ -20,8 +20,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String orderPlaced(String id, int total) {
-    return '$id: $total riel';
+  String orderPlaced(String id, int total, int minutes) {
+    return '$id: $total riel, ready in $minutes min';
   }
 
   @override

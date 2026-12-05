@@ -73,7 +73,7 @@ class _MenuScreenState extends State<MenuScreen> {
       setState(() {
         _basket.clear();
         _message = AppLocalizations.of(context)
-            .orderPlaced(order.id, order.total);
+            .orderPlaced(order.id, order.total, order.readyInMinutes);
       });
     } on Exception catch (error) {
       setState(

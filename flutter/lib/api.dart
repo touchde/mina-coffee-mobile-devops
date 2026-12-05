@@ -24,10 +24,15 @@ class MenuItem {
 }
 
 class PlacedOrder {
-  const PlacedOrder({required this.id, required this.total});
+  const PlacedOrder({
+    required this.id,
+    required this.total,
+    required this.readyInMinutes,
+  });
 
   final String id;
   final int total;
+  final int readyInMinutes; // needs server 1.2.0 or later
 }
 
 /// An order from the customer's history.
@@ -138,7 +143,7 @@ class MinaApi {
     final data = await _query(
       r'''
       mutation ($lines: [OrderLineInput!]!) {
-        placeOrder(lines: $lines) { id total }
+        placeOrder(lines: $lines) { id total readyInMinutes }
       }''',
       {
         'lines': [
@@ -148,7 +153,11 @@ class MinaApi {
       },
     );
     final order = data['placeOrder'] as Map<String, dynamic>;
-    return PlacedOrder(id: order['id'] as String, total: order['total'] as int);
+    return PlacedOrder(
+      id: order['id'] as String,
+      total: order['total'] as int,
+      readyInMinutes: order['readyInMinutes'] as int,
+    );
   }
 
   /// The signed-in member's orders, newest first.
