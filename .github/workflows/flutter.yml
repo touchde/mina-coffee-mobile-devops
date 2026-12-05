@@ -133,6 +133,8 @@ jobs:
         with:
           working-directory: flutter
           bundler-cache: true
+      # The store listings in flutter/fastlane/metadata: every language complete, every text within the stores' limits.
+      - run: bundle exec fastlane check_listing
       # The same lane as on a developer's computer: version from pubspec.yaml, build number from the commits.
       - run: bundle exec fastlane android build flavor:dev
       # A size budget: the APK may not grow past 55 MB without someone deciding it should.

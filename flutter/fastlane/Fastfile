@@ -54,3 +54,37 @@ platform :ios do
     end
   end
 end
+
+# The stores' limits, in characters, for each listing file in fastlane/metadata/<store>/<language>/.
+LISTING_LIMITS = {
+  "android" => {
+    "title.txt" => 30,
+    "short_description.txt" => 80,
+    "full_description.txt" => 4000,
+    "changelogs/default.txt" => 500,
+  },
+  "ios" => {
+    "name.txt" => 30,
+    "subtitle.txt" => 30,
+    "description.txt" => 4000,
+    "keywords.txt" => 100,
+    "release_notes.txt" => 4000,
+  },
+}.freeze
+
+desc "Check the store listings: every file in every language, within the stores' limits"
+lane :check_listing do
+  problems = []
+  LISTING_LIMITS.each do |store, limits|
+    Dir.glob("metadata/#{store}/*").sort.each do |language| # this code runs in fastlane/
+      limits.each do |file, limit|
+        path = "#{language}/#{file}"
+        next problems << "#{path} is missing" unless File.exist?(path)
+        length = File.read(path).strip.length
+        UI.message("#{path}: #{length} of #{limit}")
+        problems << "#{path} (#{length} > #{limit})" if length > limit
+      end
+    end
+  end
+  UI.user_error!("Store listing problems: #{problems.join(", ")}") unless problems.empty?
+end
