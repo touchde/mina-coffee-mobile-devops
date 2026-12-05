@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.2.0...flutter-v0.2.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **flutter:** a second tap on Order no longer sends the order twice ([#57](https://github.com/touchde/mina-coffee-mobile-devops/issues/57)) ([2085db2](https://github.com/touchde/mina-coffee-mobile-devops/commit/2085db2bad29598b743d162584ed16b051713844))
+
 ## [0.2.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.1.0...flutter-v0.2.0) (2026-12-05)
 
 
