@@ -91,10 +91,13 @@ class _MenuScreenState extends State<MenuScreen> {
           IconButton(
             icon: const Icon(Icons.info_outline),
             tooltip: text.about,
-            onPressed: () => showAboutDialog(
+            // A plain dialog: Flutter's showAboutDialog also brings its license viewer, 1 MB more.
+            onPressed: () => showDialog<void>(
               context: context,
-              applicationName: 'Mina Coffee',
-              applicationVersion: appVersion,
+              builder: (_) => AlertDialog(
+                title: const Text('Mina Coffee'),
+                content: Text(appVersion),
+              ),
             ),
           ),
           if (_memberName != null) // only members have an order history
