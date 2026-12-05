@@ -1,0 +1,7 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+# The upload key never goes into Git.
+*.jks
+*.keystore
