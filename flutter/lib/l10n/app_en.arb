@@ -27,5 +27,8 @@
   "signInFailed": "Could not sign in: {error}",
   "@signInFailed": { "placeholders": { "error": { "type": "String" } } },
   "updateRequired": "This version ({version}) can no longer order. Please update Mina Coffee.",
-  "@updateRequired": { "placeholders": { "version": { "type": "String" } } }
+  "@updateRequired": { "placeholders": { "version": { "type": "String" } } },
+  "aboutVersions": "App: {app}\nServer: {server}",
+  "@aboutVersions": { "placeholders": { "app": { "type": "String" }, "server": { "type": "String" } } },
+  "serverVersionUnknown": "unknown"
 }

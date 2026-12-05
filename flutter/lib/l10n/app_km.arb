@@ -17,5 +17,7 @@
   "phone": "លេខទូរស័ព្ទ",
   "pin": "លេខ PIN",
   "signInFailed": "ចូលគណនីមិនបានទេ៖ {error}",
-  "updateRequired": "កំណែនេះ ({version}) មិនអាចកុម្ម៉ង់បានទៀតទេ។ សូមដំឡើងកំណែថ្មីរបស់ Mina Coffee។"
+  "updateRequired": "កំណែនេះ ({version}) មិនអាចកុម្ម៉ង់បានទៀតទេ។ សូមដំឡើងកំណែថ្មីរបស់ Mina Coffee។",
+  "aboutVersions": "កម្មវិធី៖ {app}\nម៉ាស៊ីនមេ៖ {server}",
+  "serverVersionUnknown": "មិនស្គាល់"
 }

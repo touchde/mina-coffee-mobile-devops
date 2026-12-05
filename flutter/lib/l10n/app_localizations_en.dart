@@ -88,4 +88,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String updateRequired(String version) {
     return 'This version ($version) can no longer order. Please update Mina Coffee.';
   }
+
+  @override
+  String aboutVersions(String app, String server) {
+    return 'App: $app\nServer: $server';
+  }
+
+  @override
+  String get serverVersionUnknown => 'unknown';
 }
