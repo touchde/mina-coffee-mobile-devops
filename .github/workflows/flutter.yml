@@ -72,13 +72,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      # The real server, started in the background for the whole job.
+      # The real server, started in the background for the whole job. Its token secret is a random
+      # value made for this job only: the server and its tokens disappear when the job ends.
       - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
           cache-dependency-path: server/package-lock.json
-      - run: npm ci && (node src/main.js &)
+      - run: npm ci && (TOKEN_SECRET=$(openssl rand -hex 32) node src/main.js &)
         working-directory: server
       - run: curl --silent --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:4000/graphql
       # Hardware acceleration for the Android emulator on Linux runners.

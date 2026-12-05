@@ -5,6 +5,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mina_coffee/api.dart';
 import 'package:mina_coffee/main.dart';
+import 'package:mina_coffee/token_store.dart';
 
 import 'fake_server.dart';
 
@@ -19,14 +20,21 @@ MockClient serverWhere(String query, String answer) {
   return MockClient(
     (request) async => request.body.contains(query)
         ? http.Response(answer, 200)
-        : normal.post(request.url, body: request.body),
+        : normal.post(
+            request.url,
+            headers: request.headers,
+            body: request.body,
+          ),
   );
 }
 
 void main() {
   testWidgets('the menu says why it is not available', (tester) async {
     await tester.pumpWidget(
-      MinaCoffeeApp(api: MinaApi(client: brokenServer('Shop closed'))),
+      MinaCoffeeApp(
+        api: MinaApi(client: brokenServer('Shop closed')),
+        tokenStore: MemoryTokenStore(),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Menu not available: Shop closed'), findsOneWidget);
@@ -37,7 +45,12 @@ void main() {
       'placeOrder',
       '{"errors":[{"message":"Out of milk"}]}',
     );
-    await tester.pumpWidget(MinaCoffeeApp(api: MinaApi(client: server)));
+    await tester.pumpWidget(
+      MinaCoffeeApp(
+        api: MinaApi(client: server),
+        tokenStore: MemoryTokenStore('token-dara'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Latte'));
@@ -49,10 +62,15 @@ void main() {
 
   testWidgets('the history says why it is not available', (tester) async {
     final server = serverWhere(
-      'orders(',
+      'myOrders',
       '{"errors":[{"message":"Try again later"}]}',
     );
-    await tester.pumpWidget(MinaCoffeeApp(api: MinaApi(client: server)));
+    await tester.pumpWidget(
+      MinaCoffeeApp(
+        api: MinaApi(client: server),
+        tokenStore: MemoryTokenStore('token-dara'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Your orders'));
@@ -60,9 +78,14 @@ void main() {
     expect(find.text('Orders not available: Try again later'), findsOneWidget);
   });
 
-  testWidgets('a new customer has no orders yet', (tester) async {
-    final server = serverWhere('orders(', '{"data":{"orders":[]}}');
-    await tester.pumpWidget(MinaCoffeeApp(api: MinaApi(client: server)));
+  testWidgets('a new member has no orders yet', (tester) async {
+    final server = serverWhere('myOrders', '{"data":{"myOrders":[]}}');
+    await tester.pumpWidget(
+      MinaCoffeeApp(
+        api: MinaApi(client: server),
+        tokenStore: MemoryTokenStore('token-dara'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Your orders'));
@@ -74,6 +97,7 @@ void main() {
     await tester.pumpWidget(
       MinaCoffeeApp(
         api: MinaApi(client: brokenServer('Shop closed')),
+        tokenStore: MemoryTokenStore(),
         locale: const Locale('km'),
       ),
     );

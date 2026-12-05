@@ -1,14 +1,13 @@
-// The customer's past orders, newest first, from the server.
+// The signed-in member's past orders, newest first, from the server.
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
 import 'l10n/app_localizations.dart';
 
 class HistoryScreen extends StatelessWidget {
-  const HistoryScreen({super.key, required this.api, required this.customer});
+  const HistoryScreen({super.key, required this.api});
 
   final MinaApi api;
-  final String customer;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +15,7 @@ class HistoryScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(text.yourOrders)),
       body: FutureBuilder(
-        future: api.orders(customer),
+        future: api.myOrders(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(

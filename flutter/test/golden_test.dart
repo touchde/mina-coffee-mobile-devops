@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mina_coffee/api.dart';
 import 'package:mina_coffee/main.dart';
+import 'package:mina_coffee/token_store.dart';
 
 import 'fake_server.dart';
 
@@ -15,6 +16,7 @@ Future<void> showApp(WidgetTester tester, String language) async {
   await tester.pumpWidget(
     MinaCoffeeApp(
       api: MinaApi(client: fakeServer()),
+      tokenStore: MemoryTokenStore('token-dara'), // Dara is signed in
       locale: Locale(language),
     ),
   );

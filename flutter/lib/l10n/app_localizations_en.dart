@@ -10,9 +10,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get member => 'Member (20% off)';
-
-  @override
   String price(int price) {
     return '$price riel';
   }
@@ -57,5 +54,30 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 item',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get signInForDiscount => 'Members: sign in for 20% off';
+
+  @override
+  String signedInAs(String name) {
+    return '$name, member (20% off)';
+  }
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get phone => 'Phone number';
+
+  @override
+  String get pin => 'PIN';
+
+  @override
+  String signInFailed(String error) {
+    return 'Could not sign in: $error';
   }
 }

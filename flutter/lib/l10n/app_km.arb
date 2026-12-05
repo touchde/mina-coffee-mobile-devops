@@ -1,6 +1,5 @@
 {
   "@@locale": "km",
-  "member": "សមាជិក (បញ្ចុះ 20%)",
   "price": "{price} រៀល",
   "orderButton": "កុម្ម៉ង់ {count}",
   "orderPlaced": "{id}៖ {total} រៀល",
@@ -9,5 +8,12 @@
   "yourOrders": "ការកុម្ម៉ង់របស់អ្នក",
   "noOrders": "មិនទាន់មានការកុម្ម៉ង់នៅឡើយទេ",
   "ordersNotAvailable": "មិនអាចបង្ហាញការកុម្ម៉ង់បានទេ៖ {error}",
-  "itemCount": "{count, plural, other{{count} មុខ}}"
+  "itemCount": "{count, plural, other{{count} មុខ}}",
+  "signInForDiscount": "សមាជិក៖ ចូលគណនី ដើម្បីបានបញ្ចុះ 20%",
+  "signedInAs": "{name} សមាជិក (បញ្ចុះ 20%)",
+  "signOut": "ចាកចេញ",
+  "signIn": "ចូលគណនី",
+  "phone": "លេខទូរស័ព្ទ",
+  "pin": "លេខ PIN",
+  "signInFailed": "ចូលគណនីមិនបានទេ៖ {error}"
 }

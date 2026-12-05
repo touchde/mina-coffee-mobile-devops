@@ -1,4 +1,5 @@
 // A stand-in for the server in widget tests: answers like the real one.
+// Dara signs in with 012345678 and PIN 2468 and gets the token "token-dara".
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -6,9 +7,35 @@ import 'package:http/testing.dart';
 
 MockClient fakeServer() => MockClient((request) async {
   final query = jsonDecode(request.body)['query'] as String;
-  if (query.contains('orders(')) {
+  final variables = jsonDecode(request.body)['variables'] as Map?;
+  final signedIn = request.headers['authorization'] == 'Bearer token-dara';
+  if (query.contains('signIn(')) {
+    if (variables?['phone'] == '012345678' && variables?['pin'] == '2468') {
+      return http.Response(
+        '{"data":{"signIn":{"token":"token-dara","member":{"name":"Dara"}}}}',
+        200,
+      );
+    }
     return http.Response(
-      '{"data":{"orders":['
+      '{"errors":[{"message":"Wrong phone number or PIN"}]}',
+      200,
+    );
+  }
+  if (query.contains('me {')) {
+    return http.Response(
+      signedIn ? '{"data":{"me":{"name":"Dara"}}}' : '{"data":{"me":null}}',
+      200,
+    );
+  }
+  if (query.contains('myOrders')) {
+    if (!signedIn) {
+      return http.Response(
+        '{"errors":[{"message":"Sign in to see your orders"}]}',
+        200,
+      );
+    }
+    return http.Response(
+      '{"data":{"myOrders":['
       '{"id":"ORD-1002","total":5280,"placedAt":"2026-12-04T09:15:00.000Z",'
       '"lines":[{"quantity":1}]},'
       '{"id":"ORD-1001","total":14080,"placedAt":"2026-12-04T08:30:00.000Z",'
@@ -17,8 +44,9 @@ MockClient fakeServer() => MockClient((request) async {
     );
   }
   if (query.contains('placeOrder')) {
+    // Two lattes and a croissant: 14080 riel for a member, 17600 for a guest.
     return http.Response(
-      '{"data":{"placeOrder":{"id":"ORD-1001","total":14080}}}',
+      '{"data":{"placeOrder":{"id":"ORD-1001","total":${signedIn ? 14080 : 17600}}}}',
       200,
     );
   }

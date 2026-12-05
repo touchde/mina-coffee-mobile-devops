@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-  "member": "Member (20% off)",
   "price": "{price} riel",
   "@price": { "placeholders": { "price": { "type": "int" } } },
   "orderButton": "Order {count}",
@@ -16,5 +15,14 @@
   "ordersNotAvailable": "Orders not available: {error}",
   "@ordersNotAvailable": { "placeholders": { "error": { "type": "String" } } },
   "itemCount": "{count, plural, =1{1 item} other{{count} items}}",
-  "@itemCount": { "placeholders": { "count": { "type": "int" } } }
+  "@itemCount": { "placeholders": { "count": { "type": "int" } } },
+  "signInForDiscount": "Members: sign in for 20% off",
+  "signedInAs": "{name}, member (20% off)",
+  "@signedInAs": { "placeholders": { "name": { "type": "String" } } },
+  "signOut": "Sign out",
+  "signIn": "Sign in",
+  "phone": "Phone number",
+  "pin": "PIN",
+  "signInFailed": "Could not sign in: {error}",
+  "@signInFailed": { "placeholders": { "error": { "type": "String" } } }
 }
