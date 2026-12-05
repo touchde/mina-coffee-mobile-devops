@@ -1,0 +1,6 @@
+# Kept out of the image: installed packages (the image installs its own), tests, and reports.
+node_modules/
+test/
+coverage/
+reports/
+CHANGELOG.md
