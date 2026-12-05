@@ -7,4 +7,5 @@
     <string name="ordered" tools:ignore="PluralsCandidate">Order %1$s: %2$d riel, ready in %3$d minutes</string>
     <string name="order_failed">Could not order: %1$s</string>
     <string name="menu_failed">Could not load the menu: %1$s</string>
+    <string name="estimated" tools:ignore="PluralsCandidate">About %1$d riel with tax</string>
 </resources>

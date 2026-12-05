@@ -88,6 +88,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":shared")) // the price rule, shared with the iOS app
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
