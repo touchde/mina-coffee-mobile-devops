@@ -16,8 +16,9 @@ The tag `lesson-N` is the repository as lesson N of the book leaves it: `git che
 ## Run it
 
 ```sh
+export TOKEN_SECRET=$(openssl rand -hex 32)   # signs members' tokens; never commit it
 cd server && npm install && npm start          # http://localhost:4000/graphql
 cd flutter && flutter run --flavor dev --dart-define-from-file=config/dev.json   # Android emulator: adb reverse tcp:4000 tcp:4000 first
 ```
 
-Prices are whole riel: latte 6000, mocha 6500, Americano 5000, green tea and jasmine tea 4500, croissant 4000. Members get 20% off, then 10% tax.
+Prices are whole riel: latte 6000, mocha 6500, Americano 5000, green tea and jasmine tea 4500, croissant 4000. Members get 20% off, then 10% tax. The example members sign in with phone 012345678 and PIN 2468 (Dara), or 098765432 and PIN 1357 (Sophea).

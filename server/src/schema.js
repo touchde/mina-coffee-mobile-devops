@@ -3,6 +3,8 @@ import { createSchema } from "graphql-yoga";
 import { GraphQLError } from "graphql";
 import { MENU } from "./menu.js";
 import { MEMBER_DISCOUNT, unitPrice } from "./prices.js";
+import { MEMBERS, findMember } from "./members.js";
+import { signToken } from "./tokens.js";
 
 const typeDefs = /* GraphQL */ `
   type MenuItem {
@@ -28,6 +30,17 @@ const typeDefs = /* GraphQL */ `
     placedAt: String!
   }
 
+  type Member {
+    id: ID!
+    name: String!
+  }
+
+  type SignIn {
+    "Send it back as the header Authorization: Bearer <token>."
+    token: String!
+    member: Member!
+  }
+
   input OrderLineInput {
     itemId: ID!
     quantity: Int!
@@ -39,12 +52,16 @@ const typeDefs = /* GraphQL */ `
     memberDiscount: Int!
     price(itemId: ID!, member: Boolean!): Int!
     order(id: ID!): Order
-    "A customer's orders, newest first."
-    orders(customer: String!): [Order!]!
+    "The signed-in member; null for a guest."
+    me: Member
+    "The signed-in member's orders, newest first."
+    myOrders: [Order!]!
   }
 
   type Mutation {
-    placeOrder(customer: String!, member: Boolean!, lines: [OrderLineInput!]!): Order!
+    signIn(phone: String!, pin: String!): SignIn!
+    "A signed-in member's order gets the member discount; a guest's does not."
+    placeOrder(lines: [OrderLineInput!]!): Order!
   }
 `;
 
@@ -54,7 +71,12 @@ function findItem(id) {
   return item;
 }
 
-export function makeSchema() {
+// The member with this ID, or null.
+function memberById(id) {
+  return MEMBERS.find((m) => m.id === id) ?? null;
+}
+
+export function makeSchema({ tokenSecret }) {
   const orders = new Map();
   let next = 1001;
 
@@ -66,11 +88,21 @@ export function makeSchema() {
         memberDiscount: () => Math.round(MEMBER_DISCOUNT * 100),
         price: (_, { itemId, member }) => unitPrice(findItem(itemId).price, member),
         order: (_, { id }) => orders.get(id) ?? null,
-        orders: (_, { customer }) =>
-          [...orders.values()].filter((order) => order.customer === customer).reverse(),
+        me: (_, __, { memberId }) => memberById(memberId),
+        myOrders: (_, __, { memberId }) => {
+          if (!memberById(memberId)) throw new GraphQLError("Sign in to see your orders");
+          return [...orders.values()].filter((order) => order.memberId === memberId).reverse();
+        },
       },
       Mutation: {
-        placeOrder: (_, { customer, member, lines }) => {
+        signIn: (_, { phone, pin }) => {
+          const member = findMember(phone, pin);
+          if (!member) throw new GraphQLError("Wrong phone number or PIN");
+          return { token: signToken(member.id, tokenSecret), member };
+        },
+        placeOrder: (_, { lines }, { memberId }) => {
+          const signedIn = memberById(memberId);
+          const member = signedIn !== null;
           if (lines.length === 0) throw new GraphQLError("An order needs at least one item");
           const orderLines = lines.map(({ itemId, quantity }) => {
             if (quantity < 1) throw new GraphQLError("Quantity must be at least 1");
@@ -79,7 +111,8 @@ export function makeSchema() {
           });
           const order = {
             id: `ORD-${next++}`,
-            customer,
+            customer: signedIn?.name ?? "Guest",
+            memberId: signedIn?.id ?? null,
             member,
             lines: orderLines,
             total: orderLines.reduce((sum, line) => sum + line.price, 0),
