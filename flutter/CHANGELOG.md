@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.4.1...flutter-v0.5.0) (2026-12-05)
+
+
+### Features
+
+* **flutter:** the About dialog shows the server's version too ([#90](https://github.com/touchde/mina-coffee-mobile-devops/issues/90)) ([5de9de5](https://github.com/touchde/mina-coffee-mobile-devops/commit/5de9de5840dc17000ffc720b5e757d25ca82c8f8))
+
 ## [0.4.1](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.4.0...flutter-v0.4.1) (2026-12-05)
 
 
