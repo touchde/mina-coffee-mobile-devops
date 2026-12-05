@@ -28,6 +28,8 @@ const typeDefs = /* GraphQL */ `
     total: Int!
     "When the order was placed, as an ISO 8601 time."
     placedAt: String!
+    "Minutes until the order is ready: 3 per item. Added in server 1.2.0; older apps never ask for it."
+    readyInMinutes: Int!
   }
 
   type Member {
@@ -117,6 +119,7 @@ export function makeSchema({ tokenSecret }) {
             lines: orderLines,
             total: orderLines.reduce((sum, line) => sum + line.price, 0),
             placedAt: new Date().toISOString(),
+            readyInMinutes: 3 * lines.reduce((sum, line) => sum + line.quantity, 0),
           };
           orders.set(order.id, order);
           return order;
