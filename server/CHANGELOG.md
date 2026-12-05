@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/server-v1.1.0...server-v1.2.0) (2026-12-05)
+
+
+### Features
+
+* **server:** each order says how many minutes until it is ready ([#62](https://github.com/touchde/mina-coffee-mobile-devops/issues/62)) ([79fedac](https://github.com/touchde/mina-coffee-mobile-devops/commit/79fedacb0e7944fc6f89858dfaedd2cd94c8d7f2))
+
 ## [1.1.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/server-v1.0.0...server-v1.1.0) (2026-12-05)
 
 
