@@ -62,11 +62,31 @@ jobs:
           path: server/reports/junit.xml
           reporter: java-junit
 
-  # The required check "server": one result for the whole matrix, whose job names change with its versions.
+  # The container image the release publishes: built on every server change, started, and asked
+  # for the menu, so a broken Dockerfile fails its pull request instead of the release.
+  image:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t mina-coffee-server server
+      - name: Start the image and ask it for the menu
+        run: |
+          docker run -d --name server -p 4000:4000 -e TOKEN_SECRET="$(openssl rand -hex 32)" mina-coffee-server
+          for _ in 1 2 3 4 5; do sleep 1; curl -sf localhost:4000/graphql -H 'content-type: application/json' -d '{"query":"{ menu { name } }"}' && break; done
+          curl -sf localhost:4000/graphql -H 'content-type: application/json' -d '{"query":"{ menu { name } }"}' | grep -q Latte
+      - if: ${{ failure() }}
+        run: docker logs server
+
+  # The required check "server": one result for the matrix and the image, whose job names change.
   server:
-    needs: tests
+    needs: [tests, image]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     steps:
-      - run: echo "The tests ended with ${{ needs.tests.result }}"
+      - run: echo "Tests ${{ needs.tests.result }}, image ${{ needs.image.result }}"
       - run: test "${{ needs.tests.result }}" = success || test "${{ needs.tests.result }}" = skipped
+      - run: test "${{ needs.image.result }}" = success || test "${{ needs.image.result }}" = skipped
