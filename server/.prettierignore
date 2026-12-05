@@ -2,3 +2,5 @@ node_modules/
 coverage/
 reports/
 package-lock.json
+# Written by release-please, not by people: Prettier would fight it on every release.
+CHANGELOG.md
