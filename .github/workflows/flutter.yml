@@ -6,6 +6,12 @@ on:
     branches: [main]
   pull_request:
 
+# A new push to a pull request cancels the run for its older commit: that result no longer
+# matters, and its minutes are wasted. Runs on main are never cancelled: each one builds artifacts.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # Every pull request runs this workflow, so the required check "flutter" always reports.
   changes:
@@ -97,11 +103,34 @@ jobs:
           flutter-version: 3.50.0
           channel: stable
           cache: true
+      # The emulator's disk and a snapshot of it after its first boot, kept between runs: later runs
+      # start from the snapshot instead of booting a new emulator. Change the key to make a new one.
+      - uses: actions/cache@v6
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-35-google_apis-x86_64
+      - name: Create the emulator and its snapshot (only when the cache is empty)
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "Emulator snapshot saved for the cache."
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
+          force-avd-creation: false # use the cached emulator
+          # -no-snapshot-save: start from the cached snapshot, and leave it unchanged for the next run.
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           working-directory: flutter
           # Each line runs on its own. adb reverse lets the app's localhost:4000 reach the server.
           script: |
