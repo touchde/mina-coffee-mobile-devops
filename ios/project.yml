@@ -1,0 +1,70 @@
+# The iOS app's Xcode project, as text: XcodeGen makes MinaCoffee.xcodeproj from this file, so
+# the project is reviewed in pull requests like code, and MinaCoffee.xcodeproj is not in Git.
+#   brew install xcodegen   (CI downloads a checked release instead)
+#   xcodegen generate
+name: MinaCoffee
+options:
+  bundleIdPrefix: com.minacoffee
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1 # CI sets the commit count, as for the Android apps
+    SWIFT_VERSION: 6.0
+    DEVELOPMENT_TEAM: "" # no Apple Developer account: builds are not signed for devices
+  configs:
+    Debug:
+      API_URL: http://localhost:4000/graphql # the server on this Mac
+    Release:
+      API_URL: https://api.minacoffee.example/graphql
+targets:
+  MinaCoffee:
+    type: application
+    platform: iOS
+    sources: [MinaCoffee]
+    dependencies:
+      # The Kotlin Multiplatform price rule. Build it first, in android/:
+      #   ./gradlew :shared:assembleSharedReleaseXCFramework
+      - framework: ../android/shared/build/XCFrameworks/release/Shared.xcframework
+        embed: true
+    info:
+      path: MinaCoffee/Info.plist
+      properties:
+        CFBundleDisplayName: Mina Coffee
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        API_URL: $(API_URL)
+        # Plain HTTP only to localhost (the dev server); everything else needs HTTPS.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.minacoffee.ios
+        GENERATE_INFOPLIST_FILE: false
+  MinaCoffeeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [MinaCoffeeTests]
+    dependencies:
+      - target: MinaCoffee
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+  MinaCoffeeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [MinaCoffeeUITests]
+    dependencies:
+      - target: MinaCoffee
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+schemes:
+  MinaCoffee:
+    build:
+      targets:
+        MinaCoffee: all
+    test:
+      targets: [MinaCoffeeTests, MinaCoffeeUITests]

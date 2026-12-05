@@ -1,0 +1,8 @@
+/* Khmer texts; the English texts are the keys. */
+"%lld riel" = "%lld រៀល";
+"Add %@" = "បន្ថែម %@";
+"Order %lld" = "កុម្ម៉ង់ %lld";
+"About %lld riel with tax" = "ប្រហែល %lld រៀល រួមទាំងពន្ធ";
+"Order %@: %lld riel, ready in %lld minutes" = "ការកុម្ម៉ង់ %1$@៖ %2$lld រៀល រួចរាល់ក្នុង %3$lld នាទី";
+"Could not order: %@" = "មិនអាចកុម្ម៉ង់បានទេ៖ %@";
+"Could not load the menu: %@" = "មិនអាចផ្ទុកម៉ឺនុយបានទេ៖ %@";
