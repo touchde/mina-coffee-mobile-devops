@@ -50,3 +50,8 @@ app.*.map.json
 
 # Golden test failure images
 /test/failures/
+
+# Fastlane writes these on every run.
+fastlane/report.xml
+fastlane/Preferences
+fastlane/test_output

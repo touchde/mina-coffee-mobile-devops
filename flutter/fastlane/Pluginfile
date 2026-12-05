@@ -1,0 +1,2 @@
+# Fastlane plugins: gems that add actions. flutter_version reads the version from pubspec.yaml.
+gem "fastlane-plugin-flutter_version"
