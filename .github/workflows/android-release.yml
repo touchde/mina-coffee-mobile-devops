@@ -12,6 +12,11 @@ on:
       - ".github/actions/flutter-tools/**"
   workflow_dispatch:
 
+# The token's permissions when a job does not say otherwise: read the code, nothing else.
+# Jobs that need more ask for it themselves.
+permissions:
+  contents: read
+
 jobs:
   bundle:
     uses: ./.github/workflows/android-signed.yml

@@ -12,6 +12,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The token's permissions when a job does not say otherwise: read the code, nothing else.
+# Jobs that need more ask for it themselves.
+permissions:
+  contents: read
+
 jobs:
   # Every pull request runs this workflow, so the required check "flutter" always reports.
   changes:
@@ -22,8 +27,8 @@ jobs:
     outputs:
       flutter: ${{ steps.filter.outputs.flutter }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: dorny/paths-filter@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           filters: |
@@ -44,25 +49,25 @@ jobs:
       run:
         working-directory: flutter
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/flutter-tools
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze
       # Coverage in coverage/lcov.info, and every test's result in reports/tests.json.
       - run: flutter test --coverage --file-reporter json:reports/tests.json
-      - uses: dorny/test-reporter@v3
+      - uses: dorny/test-reporter@a43b3a5f7366b97d083190328d2c652e1a8b6aa2 # v3.0.0
         if: ${{ !cancelled() }} # report failures too
         with:
           name: Flutter tests
           path: flutter/reports/tests.json
           reporter: flutter-json
-      - uses: VeryGoodOpenSource/very_good_coverage@v3
+      - uses: VeryGoodOpenSource/very_good_coverage@c953fca3e24a915e111cc6f55f03f756dcb3964c # v3.0.0
         with:
           path: flutter/coverage/lcov.info
           min_coverage: 85
       # When a golden test fails, Flutter writes the expected, actual, and difference images here.
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: golden-failures
@@ -74,10 +79,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The real server, started in the background for the whole job. Its token secret is a random
       # value made for this job only: the server and its tokens disappear when the job ends.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: npm
@@ -95,7 +100,7 @@ jobs:
           android: true
       # The emulator's disk and a snapshot of it after its first boot, kept between runs: later runs
       # start from the snapshot instead of booting a new emulator. Change the key to make a new one.
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: avd-cache
         with:
           path: |
@@ -104,7 +109,7 @@ jobs:
           key: avd-35-google_apis-x86_64
       - name: Create the emulator and its snapshot (only when the cache is empty)
         if: steps.avd-cache.outputs.cache-hit != 'true'
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
           target: google_apis
@@ -116,7 +121,7 @@ jobs:
       - name: Run the integration test on the emulator
         id: test
         continue-on-error: true # the next two steps decide
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
           target: google_apis
@@ -134,7 +139,7 @@ jobs:
       - name: Run it again on a new emulator
         id: retry
         if: steps.test.outcome == 'failure' && hashFiles('flutter/emulator-lost') != ''
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
           target: google_apis
@@ -156,7 +161,7 @@ jobs:
       run:
         working-directory: flutter
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # the whole history: the build number is the number of commits
       - uses: ./.github/actions/flutter-tools
@@ -174,7 +179,7 @@ jobs:
           size=$(stat --format=%s build/app/outputs/flutter-apk/app-dev-release.apk)
           echo "APK size: $size bytes (budget: 55000000)" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$size" -le 55000000
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-dev-${{ github.run_number }}
           path: |
@@ -189,7 +194,7 @@ jobs:
       run:
         working-directory: flutter
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # the whole history: the build number is the number of commits
       # The same Xcode as on the developers' Macs, not whatever the image's default is this month.
@@ -201,7 +206,7 @@ jobs:
       # No signing: this proves the iOS app builds. Signing needs an Apple Developer account.
       - run: bundle exec fastlane ios build flavor:dev
       - run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app Runner.app.zip
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-unsigned-${{ github.run_number }}
           path: flutter/Runner.app.zip

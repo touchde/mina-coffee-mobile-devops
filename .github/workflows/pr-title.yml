@@ -6,13 +6,18 @@ on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
 
+# The token's permissions when a job does not say otherwise: read the code, nothing else.
+# Jobs that need more ask for it themselves.
+permissions:
+  contents: read
+
 jobs:
   title:
     runs-on: ubuntu-24.04
     permissions:
       pull-requests: read
     steps:
-      - uses: amannn/action-semantic-pull-request@v6
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
