@@ -1,7 +1,9 @@
 // Start the server: http://localhost:4000/graphql (PORT changes the port).
+// The log is JSON lines on standard output: one per request, and one per error an app reports.
 // TOKEN_SECRET signs members' tokens. It must be set: a server with a known secret would let anyone forge a token.
 import { createServer } from "node:http";
 import { makeApp } from "./app.js";
+import { loadConfig } from "./config.js";
 
 const tokenSecret = process.env.TOKEN_SECRET;
 if (!tokenSecret || tokenSecret.length < 32) {
@@ -11,6 +13,7 @@ if (!tokenSecret || tokenSecret.length < 32) {
 }
 
 const port = Number(process.env.PORT ?? 4000);
-createServer(makeApp({ tokenSecret })).listen(port, () => {
+const log = (entry) => console.log(JSON.stringify({ time: new Date().toISOString(), ...entry }));
+createServer(makeApp({ tokenSecret, config: loadConfig(), log })).listen(port, () => {
   console.log(`Mina Coffee API on http://localhost:${port}/graphql`);
 });
