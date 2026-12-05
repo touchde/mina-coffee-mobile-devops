@@ -19,19 +19,20 @@ runs:
   using: composite
   steps:
     - if: inputs.android == 'true'
-      uses: actions/setup-java@v6
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
         distribution: temurin
         java-version: 21
     - if: inputs.android == 'true'
-      uses: gradle/actions/setup-gradle@v6 # caches Gradle's downloads and build outputs
-    - uses: subosito/flutter-action@v2
+      # caches Gradle's downloads and build outputs
+      uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+    - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
       with:
         flutter-version: 3.50.0
         channel: stable
         cache: true
     - if: inputs.fastlane == 'true'
-      uses: ruby/setup-ruby@v1
+      uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
       with:
         working-directory: flutter
         bundler-cache: true
