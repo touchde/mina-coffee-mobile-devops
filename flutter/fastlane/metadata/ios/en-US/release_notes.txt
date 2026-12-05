@@ -1,2 +1,2 @@
-New in this version:
-- Your basket is kept when you close the app, so you can finish your order later.
+Fixed in this version:
+- An order no longer fails when your saved basket holds something that is no longer on the menu.
