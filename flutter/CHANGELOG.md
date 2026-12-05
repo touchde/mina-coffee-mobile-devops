@@ -1,0 +1,18 @@
+# Changelog
+
+## [0.2.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.1.0...flutter-v0.2.0) (2026-12-05)
+
+
+### Features
+
+* **flutter:** an order history screen ([#36](https://github.com/touchde/mina-coffee-mobile-devops/issues/36)) ([00b8f14](https://github.com/touchde/mina-coffee-mobile-devops/commit/00b8f149f10b40aeb40a5eb81d11c520badddb3a))
+* **flutter:** dev and prod flavors, each with its own server address ([#33](https://github.com/touchde/mina-coffee-mobile-devops/issues/33)) ([27c1a1e](https://github.com/touchde/mina-coffee-mobile-devops/commit/27c1a1e0384e29682c90e24b2d6d9c6a6298479e))
+* **flutter:** Khmer and English ([#37](https://github.com/touchde/mina-coffee-mobile-devops/issues/37)) ([4595bcf](https://github.com/touchde/mina-coffee-mobile-devops/commit/4595bcf38998ad48aadb0164f0be37b1a81915c1))
+* **flutter:** members sign in, with the token kept in secure storage ([#47](https://github.com/touchde/mina-coffee-mobile-devops/issues/47)) ([7827f14](https://github.com/touchde/mina-coffee-mobile-devops/commit/7827f1495a4676185039c287b4f12475ebd24ac7))
+* **flutter:** show the app's version in an About dialog ([#51](https://github.com/touchde/mina-coffee-mobile-devops/issues/51)) ([d67060a](https://github.com/touchde/mina-coffee-mobile-devops/commit/d67060ad0f3dd3ae8969ac0bd09c631c0d6209dc))
+
+
+### Bug Fixes
+
+* **android:** let release builds use the network ([#34](https://github.com/touchde/mina-coffee-mobile-devops/issues/34)) ([3b6a05c](https://github.com/touchde/mina-coffee-mobile-devops/commit/3b6a05cf1912ac712a6fa0f9fbec3dde98c0595a))
+* **android:** show Mina Coffee as the app name ([#30](https://github.com/touchde/mina-coffee-mobile-devops/issues/30)) ([678fc28](https://github.com/touchde/mina-coffee-mobile-devops/commit/678fc2826a4ac05fb28f3ea7101525250353b662))
