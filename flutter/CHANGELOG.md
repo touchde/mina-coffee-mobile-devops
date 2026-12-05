@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.2.1...flutter-v0.3.0) (2026-12-05)
+
+
+### Features
+
+* **flutter:** the order message says when the order will be ready ([#65](https://github.com/touchde/mina-coffee-mobile-devops/issues/65)) ([3e76da3](https://github.com/touchde/mina-coffee-mobile-devops/commit/3e76da34bc99b2e3edfa9f2f8c27e07b3fadfdc0))
+
 ## [0.2.1](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.2.0...flutter-v0.2.1) (2026-12-05)
 
 
