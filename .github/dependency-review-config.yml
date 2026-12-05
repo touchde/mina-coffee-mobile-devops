@@ -1,0 +1,30 @@
+# What dependency review accepts (.github/workflows/dependency-review.yml reads this file).
+fail-on-severity: moderate
+allow-licenses:
+  - MIT
+  - ISC
+  - BSD-2-Clause
+  - BSD-3-Clause
+  - Apache-2.0
+  - 0BSD
+  - BlueOak-1.0.0
+  - Python-2.0
+  - CC0-1.0
+# Packages whose license GitHub cannot read: pub.dev reports it in lowercase ("bsd-3-clause"),
+# which is not a valid SPDX name. Each one was checked by hand on pub.dev, and all are
+# BSD-3-Clause or MIT. Add a package here only after reading its license yourself.
+allow-dependencies-licenses:
+  - pkg:pub/code_assets
+  - pkg:pub/crypto
+  - pkg:pub/flutter_secure_storage
+  - pkg:pub/flutter_secure_storage_darwin
+  - pkg:pub/flutter_secure_storage_linux
+  - pkg:pub/flutter_secure_storage_platform_interface
+  - pkg:pub/hooks
+  - pkg:pub/jni
+  - pkg:pub/jni_flutter
+  - pkg:pub/objective_c
+  - pkg:pub/pub_semver
+  - pkg:pub/record_use
+  - pkg:pub/win32
+  - pkg:pub/yaml

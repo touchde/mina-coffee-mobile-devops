@@ -13,5 +13,4 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/dependency-review-action@v5
         with:
-          fail-on-severity: moderate
-          allow-licenses: MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, 0BSD, BlueOak-1.0.0, Python-2.0, CC0-1.0
+          config-file: ./.github/dependency-review-config.yml
