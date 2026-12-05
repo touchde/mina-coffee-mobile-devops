@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/server-v1.3.0...server-v1.4.0) (2026-12-05)
+
+
+### Features
+
+* **server:** jasmine tea is no longer on the menu ([#79](https://github.com/touchde/mina-coffee-mobile-devops/issues/79)) ([e90e166](https://github.com/touchde/mina-coffee-mobile-devops/commit/e90e166106e87137d3b69ac5a2cefec720fdaa8a))
+
 ## [1.3.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/server-v1.2.0...server-v1.3.0) (2026-12-05)
 
 
