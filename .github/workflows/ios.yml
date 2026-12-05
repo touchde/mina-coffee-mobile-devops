@@ -1,0 +1,104 @@
+# The native iOS app in ios/, and the Kotlin Multiplatform module it uses (android/shared/):
+# the shared tests on the iOS simulator, the app's unit and UI tests against the real server,
+# and a release build for devices without signing (signing needs an Apple Developer account).
+name: iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # Every pull request runs this workflow, so the required check "native-ios" always reports.
+  changes:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      ios: ${{ steps.filter.outputs.ios }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          # The app, and everything that builds the shared module it uses.
+          filters: |
+            ios:
+              - "ios/**"
+              - "android/shared/**"
+              - "android/gradle/**"
+              - "android/*.kts"
+              - ".github/workflows/ios.yml"
+
+  native-ios:
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
+    runs-on: xcode-27 # macOS: iOS apps and Kotlin/Native's iOS targets build only there
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the whole history: the build number is the number of commits
+      - run: sudo xcode-select --switch /Applications/Xcode_27.2.app
+      # The shared module: its common tests on the iOS simulator, then the framework the app uses.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - run: ./gradlew :shared:iosSimulatorArm64Test :shared:assembleSharedReleaseXCFramework
+        working-directory: android
+      # XcodeGen from its GitHub release, checked against the digest the release page shows.
+      - name: Install XcodeGen 2.46.0
+        run: |
+          curl --silent --show-error --location --output "$RUNNER_TEMP/xcodegen.zip" \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 --check
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - run: xcodegen generate
+        working-directory: ios
+      # The real server for the UI test, on port 4000 of the runner; the simulator shares its network.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci && (TOKEN_SECRET=$(openssl rand -hex 32) node src/main.js &)
+        working-directory: server
+      - run: curl --silent --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:4000/graphql
+      # The first available iPhone simulator of this Xcode: the names change with every Xcode.
+      - name: Choose a simulator
+        id: simulator
+        run: |
+          id=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: Unit and UI tests on the simulator
+        working-directory: ios
+        run: |
+          xcodebuild test -project MinaCoffee.xcodeproj -scheme MinaCoffee \
+            -destination "id=${{ steps.simulator.outputs.id }}" \
+            -resultBundlePath TestResults.xcresult \
+            CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)"
+      # Every test, its log, and the UI test's screenshot; open it in Xcode.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: ios-test-results-${{ github.run_number }}
+          path: ios/TestResults.xcresult
+          retention-days: 14
+      # A release build for devices, not signed: it proves the app builds as it would ship.
+      - name: Release build for devices
+        working-directory: ios
+        run: |
+          xcodebuild build -project MinaCoffee.xcodeproj -scheme MinaCoffee \
+            -configuration Release -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)"
