@@ -1,0 +1,5 @@
+New in this version:
+- Members sign in with their phone number and PIN to get 20% off.
+- See your past orders.
+- The app speaks Khmer and English, following your phone's language.
+- Tap the i button to see which version you have.
