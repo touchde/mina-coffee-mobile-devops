@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
+import 'app_version.dart';
 import 'history_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'sign_in_screen.dart';
@@ -86,6 +87,16 @@ class _MenuScreenState extends State<MenuScreen> {
       appBar: AppBar(
         title: const Text('Mina Coffee'),
         actions: [
+          // The version, for support and testers: "Which version do you have?"
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            tooltip: text.about,
+            onPressed: () => showAboutDialog(
+              context: context,
+              applicationName: 'Mina Coffee',
+              applicationVersion: appVersion,
+            ),
+          ),
           if (_memberName != null) // only members have an order history
             IconButton(
               icon: const Icon(Icons.receipt_long),
