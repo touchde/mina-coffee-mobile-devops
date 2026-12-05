@@ -67,6 +67,15 @@ describe("the GraphQL API", () => {
     });
   });
 
+  test("an order is ready in 3 minutes per item", async () => {
+    const { data } = await graphql(
+      makeApp({ tokenSecret }),
+      "mutation ($lines: [OrderLineInput!]!) { placeOrder(lines: $lines) { readyInMinutes } }",
+      { lines: TWO_LATTES_AND_A_CROISSANT },
+    );
+    assert.equal(data.placeOrder.readyInMinutes, 9);
+  });
+
   test("a wrong PIN is refused", async () => {
     const { errors } = await graphql(makeApp({ tokenSecret }), SIGN_IN, {
       phone: "012345678",
