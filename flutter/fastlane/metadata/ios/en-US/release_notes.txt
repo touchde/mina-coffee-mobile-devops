@@ -1,2 +1,2 @@
-Fixed in this version:
-- An order no longer fails when your saved basket holds something that is no longer on the menu.
+New in this version:
+- About now shows the version of the Mina Coffee server too, so support can help you faster.
