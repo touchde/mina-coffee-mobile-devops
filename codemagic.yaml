@@ -1,0 +1,38 @@
+# The Flutter app's checks and signed Android build for Codemagic, a CI service made for mobile
+# apps: its machines come with Flutter, Xcode, and the Android SDK. Codemagic reads this file from
+# the repository's root once the app is added there; GitHub ignores it.
+workflows:
+  flutter-android:
+    name: Flutter Android
+    instance_type: linux_x2
+    max_build_duration: 30
+    working_directory: flutter
+    environment:
+      flutter: 3.50.0
+      java: 21
+      # A variable group made in Codemagic's settings: ANDROID_KEYSTORE_BASE64,
+      # ANDROID_KEYSTORE_PASSWORD, and ANDROID_KEY_ALIAS, the same as the production environment's.
+      groups:
+        - upload_key
+    triggering:
+      events: [push, pull_request]
+      branch_patterns:
+        - pattern: main
+    when:
+      changeset:
+        includes: [flutter/]
+    scripts:
+      - name: Checks and tests
+        script: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed .
+          flutter analyze
+          flutter test
+      - name: Signed prod build
+        script: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$CM_BUILD_DIR/upload.jks"
+          export ANDROID_KEYSTORE_PATH="$CM_BUILD_DIR/upload.jks"
+          bundle install
+          bundle exec fastlane android build flavor:prod
+    artifacts:
+      - build/app/outputs/bundle/prodRelease/app-prod-release.aab

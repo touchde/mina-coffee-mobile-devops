@@ -1,0 +1,44 @@
+# The server's and the Flutter app's checks for GitLab CI/CD, the same steps as server.yml and
+# flutter.yml. GitLab runs this file when the repository is mirrored or moved there; GitHub ignores it.
+stages: [check]
+
+# The server: lint and tests, when server/ changes.
+server:
+  stage: check
+  image: node:26
+  rules:
+    - changes: [server/**/*]
+  cache:
+    key:
+      files: [server/package-lock.json]
+    paths: [server/.npm/]
+  script:
+    - cd server
+    - npm ci --cache .npm --prefer-offline
+    - npm run lint
+    - npm test
+
+# The Flutter app: format, analyze, and tests. Flutter is cloned from its release tag, as the
+# composite action does on GitHub, and cached between pipelines.
+flutter:
+  stage: check
+  image: ubuntu:24.04
+  rules:
+    - changes: [flutter/**/*]
+  variables:
+    FLUTTER_VERSION: "3.50.0"
+    PUB_CACHE: $CI_PROJECT_DIR/.pub-cache
+  cache:
+    key: flutter-$FLUTTER_VERSION
+    paths: [.flutter/, .pub-cache/]
+  before_script:
+    - apt-get update -qq && apt-get install -qq -y git curl unzip xz-utils > /dev/null
+    - test -x .flutter/bin/flutter || git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git .flutter
+    - export PATH="$CI_PROJECT_DIR/.flutter/bin:$PATH"
+    - flutter --disable-analytics
+  script:
+    - cd flutter
+    - flutter pub get
+    - dart format --output=none --set-exit-if-changed .
+    - flutter analyze
+    - flutter test
