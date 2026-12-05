@@ -1,0 +1,3 @@
+# Test tags. Golden tests compare pixels, so they pass only on the system that made the goldens (Linux, in CI).
+tags:
+  golden:
