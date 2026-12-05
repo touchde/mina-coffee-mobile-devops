@@ -63,7 +63,18 @@ class _MenuScreenState extends State<MenuScreen> {
       return;
     }
     final saved = await widget.basketStore.read();
-    if (saved.isNotEmpty && mounted) setState(() => _basket.addAll(saved));
+    // A basket saved days ago can hold items the shop no longer sells: keep only what is
+    // on today's menu, or every order would fail.
+    try {
+      final menu = {for (final item in await _menu) item.id};
+      saved.removeWhere((id, _) => !menu.contains(id));
+    } on Exception {
+      return; // no menu, so nothing can be ordered anyway
+    }
+    if (mounted) {
+      setState(() => _basket.addAll(saved));
+      _saveBasket();
+    }
   }
 
   // Called after every change to the basket.

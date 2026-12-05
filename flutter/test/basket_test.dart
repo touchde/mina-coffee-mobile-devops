@@ -61,4 +61,24 @@ void main() {
     expect(find.text('Order 2'), findsNothing);
     expect(store.saved, isEmpty);
   });
+
+  // Exactly what app 0.4.0 saved on a phone: a latte and a jasmine tea, which the shop
+  // stopped selling in server 1.4.0.
+  const savedBy040 = '{"format":1,"lines":{"latte":1,"jasmine-tea":1}}';
+
+  testWidgets('a saved item that is no longer on the menu is dropped', (
+    tester,
+  ) async {
+    final store = MemoryBasketStore(decodeBasket(savedBy040));
+    await tester.pumpWidget(
+      MinaCoffeeApp(
+        api: MinaApi(client: fakeServer()), // its menu: latte and croissant
+        tokenStore: MemoryTokenStore(),
+        basketStore: store,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Order 1'), findsOneWidget); // the latte only
+    expect(store.saved, {'latte': 1});
+  });
 }
