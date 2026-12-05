@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.3.0...flutter-v0.4.0) (2026-12-05)
+
+
+### Features
+
+* **flutter:** the app sends its version, follows the server's flags, asks old versions to update, and reports errors ([#72](https://github.com/touchde/mina-coffee-mobile-devops/issues/72)) ([ca4d0f5](https://github.com/touchde/mina-coffee-mobile-devops/commit/ca4d0f577a0f6a9208d252fecf237e2cebe8af7c))
+* **flutter:** the basket is kept between launches, behind the flag savedBasket ([#74](https://github.com/touchde/mina-coffee-mobile-devops/issues/74)) ([c279ca0](https://github.com/touchde/mina-coffee-mobile-devops/commit/c279ca06b24de80b74c01dd1cb7e3c39d011be86))
+
 ## [0.3.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.2.1...flutter-v0.3.0) (2026-12-05)
 
 

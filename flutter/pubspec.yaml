@@ -1,7 +1,7 @@
 name: mina_coffee
 description: "Mina Coffee: order from the menu."
 publish_to: 'none'
-version: 0.3.0+4
+version: 0.4.0+5
 
 environment:
   sdk: ^3.14.0
