@@ -116,6 +116,8 @@ jobs:
         working-directory: flutter
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history: the build number is the number of commits
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -126,9 +128,13 @@ jobs:
           flutter-version: 3.50.0
           channel: stable
           cache: true
-      # The run number counts up by one for every run of this workflow: a new build number each time.
-      - run: flutter build apk --flavor dev --dart-define-from-file=config/dev.json --build-number=${{ github.run_number }}
-      - run: flutter build appbundle --flavor dev --dart-define-from-file=config/dev.json --build-number=${{ github.run_number }}
+      # Ruby and the gems in Gemfile.lock (Fastlane), cached between runs.
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: flutter
+          bundler-cache: true
+      # The same lane as on a developer's computer: version from pubspec.yaml, build number from the commits.
+      - run: bundle exec fastlane android build flavor:dev
       # A size budget: the APK may not grow past 55 MB without someone deciding it should.
       # Raised from 50 MB in lesson 5: member sign-in added 3.1 MB and the About dialog 0.3 MB.
       - name: Check the APK size budget
@@ -152,6 +158,8 @@ jobs:
         working-directory: flutter
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history: the build number is the number of commits
       # The same Xcode as on the developers' Macs, not whatever the image's default is this month.
       - run: sudo xcode-select --switch /Applications/Xcode_27.2.app
       - run: xcodebuild -version
@@ -160,8 +168,13 @@ jobs:
           flutter-version: 3.50.0
           channel: stable
           cache: true
+      # Ruby and the gems in Gemfile.lock (Fastlane), cached between runs.
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: flutter
+          bundler-cache: true
       # No signing: this proves the iOS app builds. Signing needs an Apple Developer account.
-      - run: flutter build ios --flavor dev --release --no-codesign --dart-define-from-file=config/dev.json --build-number=${{ github.run_number }}
+      - run: bundle exec fastlane ios build flavor:dev
       - run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app Runner.app.zip
       - uses: actions/upload-artifact@v7
         with:
