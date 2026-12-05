@@ -30,6 +30,9 @@ jobs:
     # Skipped when nothing in flutter/ changed; a skipped job counts as passed.
     if: needs.changes.outputs.flutter == 'true'
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      checks: write # for the test reporter; its table appears on the run's summary page
     defaults:
       run:
         working-directory: flutter
@@ -43,7 +46,18 @@ jobs:
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze
-      - run: flutter test
+      # Coverage in coverage/lcov.info, and every test's result in reports/tests.json.
+      - run: flutter test --coverage --file-reporter json:reports/tests.json
+      - uses: dorny/test-reporter@v3
+        if: ${{ !cancelled() }} # report failures too
+        with:
+          name: Flutter tests
+          path: flutter/reports/tests.json
+          reporter: flutter-json
+      - uses: VeryGoodOpenSource/very_good_coverage@v3
+        with:
+          path: flutter/coverage/lcov.info
+          min_coverage: 85
 
   android:
     needs: flutter # build only what passed the checks
