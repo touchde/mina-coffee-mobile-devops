@@ -6,6 +6,8 @@ import { MEMBER_DISCOUNT, unitPrice } from "./prices.js";
 import { MEMBERS, findMember } from "./members.js";
 import { signToken } from "./tokens.js";
 import { appVersionOf } from "./app-version.js";
+// The version release-please wrote into package.json, such as "1.5.0".
+import packageJson from "../package.json" with { type: "json" };
 
 const typeDefs = /* GraphQL */ `
   type MenuItem {
@@ -63,6 +65,8 @@ const typeDefs = /* GraphQL */ `
 
   type Query {
     appConfig: AppConfig!
+    "This server's version, such as 1.5.0: for the app's About dialog and for support. Added in server 1.5.0."
+    serverVersion: String!
     menu: [MenuItem!]!
     "The members' discount, in percent."
     memberDiscount: Int!
@@ -106,6 +110,7 @@ export function makeSchema({ tokenSecret, config, log }) {
           flags: Object.entries(config.flags).map(([name, enabled]) => ({ name, enabled })),
           minimumVersion: config.minimumAppVersion,
         }),
+        serverVersion: () => packageJson.version,
         menu: () => MENU,
         memberDiscount: () => Math.round(MEMBER_DISCOUNT * 100),
         price: (_, { itemId, member }) => unitPrice(findItem(itemId).price, member),

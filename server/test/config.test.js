@@ -2,6 +2,7 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { loadConfig } from "../src/config.js";
 import { makeApp } from "../src/app.js";
+import packageJson from "../package.json" with { type: "json" };
 
 const tokenSecret = "test-secret-test-secret-test-secret";
 
@@ -58,5 +59,10 @@ describe("remote configuration and the log", () => {
     });
     assert.deepEqual(data, { reportError: true });
     assert.deepEqual(entries[0], { type: "app-error", app: "0.4.0 (52)", message: "Bad state" });
+  });
+
+  test("the server says its version, from package.json", async () => {
+    const { data } = await graphql(makeApp({ tokenSecret }), "{ serverVersion }");
+    assert.equal(data.serverVersion, packageJson.version);
   });
 });
