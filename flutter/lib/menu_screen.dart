@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
+import 'app_config.dart';
 import 'app_version.dart';
 import 'history_screen.dart';
 import 'l10n/app_localizations.dart';
@@ -9,10 +10,16 @@ import 'sign_in_screen.dart';
 import 'token_store.dart';
 
 class MenuScreen extends StatefulWidget {
-  const MenuScreen({super.key, required this.api, required this.tokenStore});
+  const MenuScreen({
+    super.key,
+    required this.api,
+    required this.tokenStore,
+    this.version = appVersion,
+  });
 
   final MinaApi api;
   final TokenStore tokenStore;
+  final String version;
 
   @override
   State<MenuScreen> createState() => _MenuScreenState();
@@ -24,11 +31,24 @@ class _MenuScreenState extends State<MenuScreen> {
   String? _memberName; // null for a guest
   String? _message;
   bool _sending = false; // an order is on its way to the server
+  AppConfig _config = AppConfig.defaults; // until the server answers
 
   @override
   void initState() {
     super.initState();
+    _loadConfig();
     _restoreSignIn();
+  }
+
+  // The server's flags and oldest version. A server older than 1.3.0, or no network,
+  // leaves the defaults: the app works as before.
+  Future<void> _loadConfig() async {
+    try {
+      final config = await widget.api.appConfig();
+      if (mounted) setState(() => _config = config);
+    } on Exception {
+      // Keep the defaults.
+    }
   }
 
   // A token stored by an earlier launch signs the member in again, if the server still accepts it.
@@ -87,6 +107,21 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
+    // A version the server no longer accepts cannot order: it asks for an update instead.
+    if (isOlder(widget.version, _config.minimumVersion)) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Mina Coffee')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              text.updateRequired(widget.version),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mina Coffee'),
@@ -100,7 +135,7 @@ class _MenuScreenState extends State<MenuScreen> {
               context: context,
               builder: (_) => AlertDialog(
                 title: const Text('Mina Coffee'),
-                content: Text(appVersion),
+                content: Text(widget.version),
               ),
             ),
           ),

@@ -199,6 +199,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not sign in: {error}'**
   String signInFailed(String error);
+
+  /// No description provided for @updateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This version ({version}) can no longer order. Please update Mina Coffee.'**
+  String updateRequired(String version);
 }
 
 class _AppLocalizationsDelegate

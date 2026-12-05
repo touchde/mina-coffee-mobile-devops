@@ -82,4 +82,9 @@ class AppLocalizationsKm extends AppLocalizations {
   String signInFailed(String error) {
     return 'ចូលគណនីមិនបានទេ៖ $error';
   }
+
+  @override
+  String updateRequired(String version) {
+    return 'កំណែនេះ ($version) មិនអាចកុម្ម៉ង់បានទៀតទេ។ សូមដំឡើងកំណែថ្មីរបស់ Mina Coffee។';
+  }
 }

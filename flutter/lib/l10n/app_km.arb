@@ -16,5 +16,6 @@
   "signIn": "ចូលគណនី",
   "phone": "លេខទូរស័ព្ទ",
   "pin": "លេខ PIN",
-  "signInFailed": "ចូលគណនីមិនបានទេ៖ {error}"
+  "signInFailed": "ចូលគណនីមិនបានទេ៖ {error}",
+  "updateRequired": "កំណែនេះ ({version}) មិនអាចកុម្ម៉ង់បានទៀតទេ។ សូមដំឡើងកំណែថ្មីរបស់ Mina Coffee។"
 }

@@ -25,5 +25,7 @@
   "phone": "Phone number",
   "pin": "PIN",
   "signInFailed": "Could not sign in: {error}",
-  "@signInFailed": { "placeholders": { "error": { "type": "String" } } }
+  "@signInFailed": { "placeholders": { "error": { "type": "String" } } },
+  "updateRequired": "This version ({version}) can no longer order. Please update Mina Coffee.",
+  "@updateRequired": { "placeholders": { "version": { "type": "String" } } }
 }

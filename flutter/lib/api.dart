@@ -3,6 +3,9 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'app_config.dart';
+import 'app_version.dart';
+
 /// The server's address; change it with --dart-define=API_URL=...
 const apiUrl = String.fromEnvironment(
   'API_URL',
@@ -94,6 +97,8 @@ class MinaApi {
       Uri.parse(url),
       headers: {
         'content-type': 'application/json',
+        // The server logs each request with the version that sent it.
+        'x-app-version': appVersion,
         if (token != null) 'authorization': 'Bearer $token',
       },
       body: jsonEncode({'query': query, 'variables': variables}),
@@ -106,6 +111,27 @@ class MinaApi {
       );
     }
     return body['data'] as Map<String, dynamic>;
+  }
+
+  /// The flags and the oldest version that may order; needs server 1.3.0 or later.
+  Future<AppConfig> appConfig() async {
+    final data = await _query(
+      '{ appConfig { flags { name enabled } minimumVersion } }',
+    );
+    return AppConfig.fromJson(data['appConfig'] as Map<String, dynamic>);
+  }
+
+  /// Sends an error the app caught to the server's log. It never throws: a report that
+  /// cannot be sent is dropped, so reporting an error cannot cause another one.
+  Future<void> reportError(String message) async {
+    try {
+      await _query(
+        r'mutation ($message: String!) { reportError(message: $message) }',
+        {'message': message},
+      );
+    } on Object {
+      // No network, or a server older than 1.3.0: nothing more to do.
+    }
   }
 
   Future<List<MenuItem>> menu() async {
