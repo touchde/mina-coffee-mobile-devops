@@ -23,6 +23,7 @@ class _MenuScreenState extends State<MenuScreen> {
   final Map<String, int> _basket = {};
   String? _memberName; // null for a guest
   String? _message;
+  bool _sending = false; // an order is on its way to the server
 
   @override
   void initState() {
@@ -66,6 +67,7 @@ class _MenuScreenState extends State<MenuScreen> {
   int get _count => _basket.values.fold(0, (sum, n) => sum + n);
 
   Future<void> _order() async {
+    setState(() => _sending = true); // a second tap now does nothing
     try {
       final order = await widget.api.placeOrder(quantities: _basket);
       setState(() {
@@ -77,6 +79,8 @@ class _MenuScreenState extends State<MenuScreen> {
       setState(
         () => _message = AppLocalizations.of(context).orderFailed('$error'),
       );
+    } finally {
+      if (mounted) setState(() => _sending = false);
     }
   }
 
@@ -163,7 +167,7 @@ class _MenuScreenState extends State<MenuScreen> {
       floatingActionButton: _count == 0
           ? null
           : FloatingActionButton.extended(
-              onPressed: _order,
+              onPressed: _sending ? null : _order,
               label: Text(text.orderButton(_count)),
             ),
     );
