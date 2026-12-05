@@ -1,0 +1,5 @@
+# actionlint checks runs-on against the runner labels it knows. GitHub added the "xcode-27"
+# image after this actionlint release, so it is listed here until actionlint knows it.
+self-hosted-runner:
+  labels:
+    - xcode-27

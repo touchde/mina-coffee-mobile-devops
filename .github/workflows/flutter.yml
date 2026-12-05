@@ -145,18 +145,21 @@ jobs:
 
   ios:
     needs: flutter
-    runs-on: macos-15 # iOS apps build only on macOS, with Xcode
+    runs-on: xcode-27 # iOS apps build only on macOS; this image has the Xcode 27 versions
     defaults:
       run:
         working-directory: flutter
     steps:
       - uses: actions/checkout@v7
+      # The same Xcode as on the developers' Macs, not whatever the image's default is this month.
+      - run: sudo xcode-select --switch /Applications/Xcode_27.2.app
+      - run: xcodebuild -version
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.50.0
           channel: stable
           cache: true
-      # No signing yet: this proves the iOS app builds. Signing comes in section 4.
+      # No signing: this proves the iOS app builds. Signing needs an Apple Developer account.
       - run: flutter build ios --flavor dev --release --no-codesign --dart-define-from-file=config/dev.json --build-number=${{ github.run_number }}
       - run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app Runner.app.zip
       - uses: actions/upload-artifact@v7
