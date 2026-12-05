@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.4.0...flutter-v0.4.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **flutter:** a saved basket keeps only what is still on the menu ([#81](https://github.com/touchde/mina-coffee-mobile-devops/issues/81)) ([8799cc0](https://github.com/touchde/mina-coffee-mobile-devops/commit/8799cc073d3e8fbf8863346c7d490d7df0393c8e))
+
 ## [0.4.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/flutter-v0.3.0...flutter-v0.4.0) (2026-12-05)
 
 
