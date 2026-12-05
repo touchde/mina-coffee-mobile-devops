@@ -94,4 +94,17 @@ void main() {
     expect(find.text('Members: sign in for 20% off'), findsOneWidget);
     expect(await store.read(), isNull);
   });
+
+  testWidgets('the About dialog shows the version', (tester) async {
+    await tester.pumpWidget(app(MemoryTokenStore()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('About'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mina Coffee'), findsWidgets);
+    expect(
+      find.text('development build'),
+      findsOneWidget,
+    ); // no --dart-define in tests
+  });
 }

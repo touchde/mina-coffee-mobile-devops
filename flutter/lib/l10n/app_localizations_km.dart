@@ -67,6 +67,9 @@ class AppLocalizationsKm extends AppLocalizations {
   String get signOut => 'ចាកចេញ';
 
   @override
+  String get about => 'អំពី';
+
+  @override
   String get signIn => 'ចូលគណនី';
 
   @override

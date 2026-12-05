@@ -20,6 +20,7 @@
   "signedInAs": "{name}, member (20% off)",
   "@signedInAs": { "placeholders": { "name": { "type": "String" } } },
   "signOut": "Sign out",
+  "about": "About",
   "signIn": "Sign in",
   "phone": "Phone number",
   "pin": "PIN",
