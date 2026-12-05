@@ -26,6 +26,9 @@ allow-dependencies-licenses:
   - pkg:pub/objective_c
   - pkg:pub/pub_semver
   - pkg:pub/record_use
+  - pkg:pub/shared_preferences
+  - pkg:pub/shared_preferences_android
+  - pkg:pub/shared_preferences_foundation
   - pkg:pub/win32
   - pkg:pub/yaml
 # Ruby gems that Fastlane needs (flutter/Gemfile.lock). They are build tools: they run on our
