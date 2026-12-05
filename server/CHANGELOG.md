@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/server-v1.2.0...server-v1.3.0) (2026-12-05)
+
+
+### Features
+
+* **server:** remote configuration, a request log with the app's version, and error reports ([#71](https://github.com/touchde/mina-coffee-mobile-devops/issues/71)) ([58745ef](https://github.com/touchde/mina-coffee-mobile-devops/commit/58745ef39077daecce40d2f289f4b895ef610a35))
+
 ## [1.2.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/server-v1.1.0...server-v1.2.0) (2026-12-05)
 
 
