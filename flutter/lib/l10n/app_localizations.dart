@@ -98,12 +98,6 @@ abstract class AppLocalizations {
     Locale('km'),
   ];
 
-  /// No description provided for @member.
-  ///
-  /// In en, this message translates to:
-  /// **'Member (20% off)'**
-  String get member;
-
   /// No description provided for @price.
   ///
   /// In en, this message translates to:
@@ -157,6 +151,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 item} other{{count} items}}'**
   String itemCount(int count);
+
+  /// No description provided for @signInForDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Members: sign in for 20% off'**
+  String get signInForDiscount;
+
+  /// No description provided for @signedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, member (20% off)'**
+  String signedInAs(String name);
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phone;
+
+  /// No description provided for @pin.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get pin;
+
+  /// No description provided for @signInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in: {error}'**
+  String signInFailed(String error);
 }
 
 class _AppLocalizationsDelegate

@@ -10,9 +10,6 @@ class AppLocalizationsKm extends AppLocalizations {
   AppLocalizationsKm([String locale = 'km']) : super(locale);
 
   @override
-  String get member => 'សមាជិក (បញ្ចុះ 20%)';
-
-  @override
   String price(int price) {
     return '$price រៀល';
   }
@@ -56,5 +53,30 @@ class AppLocalizationsKm extends AppLocalizations {
       other: '$count មុខ',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get signInForDiscount => 'សមាជិក៖ ចូលគណនី ដើម្បីបានបញ្ចុះ 20%';
+
+  @override
+  String signedInAs(String name) {
+    return '$name សមាជិក (បញ្ចុះ 20%)';
+  }
+
+  @override
+  String get signOut => 'ចាកចេញ';
+
+  @override
+  String get signIn => 'ចូលគណនី';
+
+  @override
+  String get phone => 'លេខទូរស័ព្ទ';
+
+  @override
+  String get pin => 'លេខ PIN';
+
+  @override
+  String signInFailed(String error) {
+    return 'ចូលគណនីមិនបានទេ៖ $error';
   }
 }

@@ -55,6 +55,14 @@ class PastOrder {
   );
 }
 
+/// A member after signing in: the token to send with requests, and the name to show.
+class SignedIn {
+  const SignedIn({required this.token, required this.name});
+
+  final String token;
+  final String name;
+}
+
 class ApiException implements Exception {
   ApiException(this.message);
   final String message;
@@ -70,13 +78,19 @@ class MinaApi {
   final http.Client _client;
   final String url;
 
+  /// The signed-in member's token, sent with every request; null for a guest.
+  String? token;
+
   Future<Map<String, dynamic>> _query(
     String query, [
     Map<String, dynamic> variables = const {},
   ]) async {
     final response = await _client.post(
       Uri.parse(url),
-      headers: {'content-type': 'application/json'},
+      headers: {
+        'content-type': 'application/json',
+        if (token != null) 'authorization': 'Bearer $token',
+      },
       body: jsonEncode({'query': query, 'variables': variables}),
     );
     final body = jsonDecode(response.body) as Map<String, dynamic>;
@@ -96,20 +110,37 @@ class MinaApi {
         .toList();
   }
 
-  /// Places an order; [quantities] maps menu item ids to how many.
-  Future<PlacedOrder> placeOrder({
-    required String customer,
-    required bool member,
-    required Map<String, int> quantities,
-  }) async {
+  /// Signs a member in; the caller keeps the token.
+  Future<SignedIn> signIn({required String phone, required String pin}) async {
     final data = await _query(
       r'''
-      mutation ($customer: String!, $member: Boolean!, $lines: [OrderLineInput!]!) {
-        placeOrder(customer: $customer, member: $member, lines: $lines) { id total }
+      mutation ($phone: String!, $pin: String!) {
+        signIn(phone: $phone, pin: $pin) { token member { name } }
+      }''',
+      {'phone': phone, 'pin': pin},
+    );
+    final signIn = data['signIn'] as Map<String, dynamic>;
+    return SignedIn(
+      token: signIn['token'] as String,
+      name: (signIn['member'] as Map<String, dynamic>)['name'] as String,
+    );
+  }
+
+  /// The signed-in member's name, or null when [token] is missing, changed, or expired.
+  Future<String?> me() async {
+    final data = await _query('{ me { name } }');
+    return (data['me'] as Map<String, dynamic>?)?['name'] as String?;
+  }
+
+  /// Places an order; [quantities] maps menu item ids to how many.
+  /// The server gives the member discount when [token] belongs to a member.
+  Future<PlacedOrder> placeOrder({required Map<String, int> quantities}) async {
+    final data = await _query(
+      r'''
+      mutation ($lines: [OrderLineInput!]!) {
+        placeOrder(lines: $lines) { id total }
       }''',
       {
-        'customer': customer,
-        'member': member,
         'lines': [
           for (final MapEntry(:key, :value) in quantities.entries)
             {'itemId': key, 'quantity': value},
@@ -120,16 +151,12 @@ class MinaApi {
     return PlacedOrder(id: order['id'] as String, total: order['total'] as int);
   }
 
-  /// The customer's orders, newest first.
-  Future<List<PastOrder>> orders(String customer) async {
+  /// The signed-in member's orders, newest first.
+  Future<List<PastOrder>> myOrders() async {
     final data = await _query(
-      r'''
-      query ($customer: String!) {
-        orders(customer: $customer) { id total placedAt lines { quantity } }
-      }''',
-      {'customer': customer},
+      '{ myOrders { id total placedAt lines { quantity } } }',
     );
-    return (data['orders'] as List<dynamic>)
+    return (data['myOrders'] as List<dynamic>)
         .map((order) => PastOrder.fromJson(order as Map<String, dynamic>))
         .toList();
   }
