@@ -1,5 +1,5 @@
-// The native Android app's Gradle build. It is separate from flutter/: the two apps share the
-// server, not code.
+// The native Android app's Gradle build, with the Kotlin Multiplatform module shared/ that the
+// iOS app uses too. It is separate from flutter/: the Flutter app shares only the server.
 pluginManagement {
     repositories {
         google()
@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "MinaCoffeeAndroid"
 
 include(":app")
+include(":shared") // Kotlin Multiplatform: used by app/ and by the iOS app in ios/

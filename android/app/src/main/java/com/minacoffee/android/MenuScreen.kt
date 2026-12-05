@@ -26,6 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.minacoffee.shared.BasketLine
+import com.minacoffee.shared.Prices
 import kotlinx.coroutines.launch
 
 /** What the screen shows under the menu after loading or ordering. */
@@ -70,6 +72,12 @@ fun MenuScreen(api: ShopApi, modifier: Modifier = Modifier) {
             null -> {}
         }
         val count = basket.values.sum()
+        if (count > 0) {
+            // The shared Kotlin rule (shared/), the same as the iOS app's; the server's total is what
+            // the customer pays.
+            val lines = menu.filter { it.id in basket }.map { BasketLine(it.price, basket.getValue(it.id)) }
+            Text(stringResource(R.string.estimated, Prices.estimatedTotal(lines, member = false)))
+        }
         Button(
             onClick = {
                 scope.launch {

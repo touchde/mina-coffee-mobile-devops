@@ -37,6 +37,7 @@ class MenuScreenTest {
         compose.onNodeWithText("Order 0").assertIsNotEnabled()
         compose.onNodeWithContentDescription("Add Latte").performClick()
         compose.onNodeWithContentDescription("Add Latte").performClick()
+        compose.onNodeWithText("About 13200 riel with tax").assertExists() // 2 × 6600, from shared/
         compose.onNodeWithText("Order 2").performClick()
 
         compose.onNodeWithText("Order ORD-1001: 13200 riel, ready in 5 minutes").assertExists()
