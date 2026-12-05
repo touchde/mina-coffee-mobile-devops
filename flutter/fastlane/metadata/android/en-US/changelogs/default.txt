@@ -1,2 +1,2 @@
-Fixed in this version:
-- Tapping Order twice on a slow connection no longer places the order twice.
+New in this version:
+- After you order, the app tells you how many minutes until your order is ready.
