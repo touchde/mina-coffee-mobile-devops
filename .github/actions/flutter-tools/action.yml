@@ -1,0 +1,37 @@
+# The tools the Flutter jobs share, in one place: change the Flutter version here, and every job,
+# workflow, and release uses it. Use it after actions/checkout:
+#   - uses: ./.github/actions/flutter-tools
+#     with:
+#       android: true   # Java 21 and Gradle's cache, for Android builds
+#       fastlane: true  # Ruby and the gems in flutter/Gemfile.lock
+name: Flutter tools
+description: Flutter, and when asked, Java with Gradle's cache, and Ruby with Fastlane.
+
+inputs:
+  android:
+    description: Also set up Java 21 and Gradle's cache, for Android builds.
+    default: "false"
+  fastlane:
+    description: Also set up Ruby and the gems in flutter/Gemfile.lock.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - if: inputs.android == 'true'
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: 21
+    - if: inputs.android == 'true'
+      uses: gradle/actions/setup-gradle@v6 # caches Gradle's downloads and build outputs
+    - uses: subosito/flutter-action@v2
+      with:
+        flutter-version: 3.50.0
+        channel: stable
+        cache: true
+    - if: inputs.fastlane == 'true'
+      uses: ruby/setup-ruby@v1
+      with:
+        working-directory: flutter
+        bundler-cache: true
