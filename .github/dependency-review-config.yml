@@ -46,3 +46,25 @@ allow-dependencies-licenses:
   - pkg:gem/pstore
   - pkg:gem/rdoc
   - pkg:gem/reline
+# npm packages of the React Native app's build tools (react-native/package-lock.json): Expo's
+# command line (big-integer, stream-buffers, xmlbuilder), Metro's CSS support (lightningcss,
+# caniuse-lite), and Babel's Unicode data (unicode-match-property-value-ecmascript). They run
+# while the app is built and are not in the JavaScript bundle it ships. Their licenses
+# (public domain and Unlicense, CC-BY-4.0 for data, MPL-2.0, Unicode with MIT) were read by hand.
+  - pkg:npm/big-integer
+  - pkg:npm/caniuse-lite
+  - pkg:npm/lightningcss
+  - pkg:npm/lightningcss-android-arm64
+  - pkg:npm/lightningcss-darwin-arm64
+  - pkg:npm/lightningcss-darwin-x64
+  - pkg:npm/lightningcss-freebsd-x64
+  - pkg:npm/lightningcss-linux-arm-gnueabihf
+  - pkg:npm/lightningcss-linux-arm64-gnu
+  - pkg:npm/lightningcss-linux-arm64-musl
+  - pkg:npm/lightningcss-linux-x64-gnu
+  - pkg:npm/lightningcss-linux-x64-musl
+  - pkg:npm/lightningcss-win32-arm64-msvc
+  - pkg:npm/lightningcss-win32-x64-msvc
+  - pkg:npm/stream-buffers
+  - pkg:npm/unicode-match-property-value-ecmascript
+  - pkg:npm/xmlbuilder
