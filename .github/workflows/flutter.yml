@@ -103,12 +103,6 @@ jobs:
           flutter-version: 3.50.0
           channel: stable
           cache: true
-      # The app the test installs, built before any emulator runs: the build takes most of this
-      # job's time, and the emulator should not share the runner's processors with it. The test
-      # below runs the same Gradle task, which finds everything up to date.
-      - name: Build the test app
-        run: flutter build apk --debug --flavor dev --dart-define-from-file=config/dev.json
-        working-directory: flutter
       # The emulator's disk and a snapshot of it after its first boot, kept between runs: later runs
       # start from the snapshot instead of booting a new emulator. Change the key to make a new one.
       - uses: actions/cache@v6
