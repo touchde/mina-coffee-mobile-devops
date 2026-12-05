@@ -1,0 +1,2 @@
+Fixed in this version:
+- Tapping Order twice on a slow connection no longer places the order twice.

@@ -21,6 +21,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Print the version name and build number
 
+### check_listing
+
+```sh
+[bundle exec] fastlane check_listing
+```
+
+Check the store listings: every file in every language, within the stores' limits
+
 ----
 
 
