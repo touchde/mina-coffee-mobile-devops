@@ -1,0 +1,57 @@
+# The signed prod app bundle and APK, built in one place for every workflow that needs them:
+# android-release.yml on each push to main, and release-please.yml for each app release.
+# A reusable workflow: it runs only when another workflow calls it.
+name: Signed Android build
+
+on:
+  workflow_call:
+    inputs:
+      artifact-name:
+        description: The name of the artifact with the app bundle and the APK.
+        type: string
+        required: true
+
+jobs:
+  bundle:
+    runs-on: ubuntu-24.04
+    environment: production # the upload key (section 4); only main may use it
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: flutter
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history: the build number is the number of commits
+      - uses: ./.github/actions/flutter-tools
+        with:
+          android: true
+          fastlane: true
+      # The keystore is stored as base64 text; write it to the runner's temporary folder.
+      - name: Write the upload keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+      - name: Build the signed app bundle and APK
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: upload
+        run: bundle exec fastlane android build flavor:prod
+      # Fails if the APK is not signed by the upload key.
+      - name: Check the signature
+        run: |
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-prod-release.apk | tee certs.txt
+          grep --quiet "CN=Mina Coffee (Mobile DevOps book)" certs.txt
+      - name: Delete the keystore
+        if: ${{ always() }}
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: |
+            flutter/build/app/outputs/bundle/prodRelease/app-prod-release.aab
+            flutter/build/app/outputs/flutter-apk/app-prod-release.apk
+          retention-days: 30

@@ -71,52 +71,32 @@ jobs:
     steps:
       - run: echo "Delivery of ${{ needs.release-please.outputs.flutter_tag }} approved"
 
-  # The signed prod app bundle and APK of the release, attached to its GitHub Release.
-  app-assets:
+  # The signed prod app bundle and APK of the release (android-signed.yml), after the approval.
+  app-bundle:
     needs: [release-please, approve-app]
+    uses: ./.github/workflows/android-signed.yml
+    permissions:
+      contents: read
+    secrets: inherit
+    with:
+      artifact-name: android-prod-${{ needs.release-please.outputs.flutter_tag }}
+
+  # The files, attached to the release's page.
+  app-assets:
+    needs: [release-please, app-bundle]
     runs-on: ubuntu-24.04
-    environment: production # the upload key (section 4)
     permissions:
       contents: write # upload files to the release
-    defaults:
-      run:
-        working-directory: flutter
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
-          fetch-depth: 0 # the whole history: the build number is the number of commits
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v6
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.50.0
-          channel: stable
-          cache: true
-      - uses: ruby/setup-ruby@v1
-        with:
-          working-directory: flutter
-          bundler-cache: true
-      - name: Write the upload keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
-      - name: Build the signed app bundle and APK
-        env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: upload
-        run: bundle exec fastlane android build flavor:prod
-      - name: Delete the keystore
-        if: ${{ always() }}
-        run: rm -f "$RUNNER_TEMP/upload.jks"
+          name: android-prod-${{ needs.release-please.outputs.flutter_tag }}
       - name: Attach the app to the release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.release-please.outputs.flutter_tag }}
         run: |
-          cp build/app/outputs/flutter-apk/app-prod-release.apk "mina-coffee-$TAG.apk"
-          cp build/app/outputs/bundle/prodRelease/app-prod-release.aab "mina-coffee-$TAG.aab"
+          cp flutter-apk/app-prod-release.apk "mina-coffee-$TAG.apk"
+          cp bundle/prodRelease/app-prod-release.aab "mina-coffee-$TAG.aab"
           gh release upload "$TAG" "mina-coffee-$TAG.apk" "mina-coffee-$TAG.aab"
