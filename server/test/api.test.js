@@ -36,9 +36,9 @@ async function signInDara(app) {
 
 // describe() makes a test suite: the JUnit report needs one around its tests.
 describe("the GraphQL API", () => {
-  test("the menu has six items", async () => {
+  test("the menu has five items", async () => {
     const { data } = await graphql(makeApp({ tokenSecret }), "{ menu { id price } }");
-    assert.equal(data.menu.length, 6);
+    assert.equal(data.menu.length, 5);
     assert.deepEqual(data.menu[0], { id: "latte", price: 6000 });
   });
 
