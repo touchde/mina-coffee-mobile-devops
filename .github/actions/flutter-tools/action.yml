@@ -30,23 +30,30 @@ runs:
     - if: inputs.android == 'true'
       # caches Gradle's downloads and build outputs
       uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-    # flutter-action can cache Flutter itself, but it calls actions/cache by tag, which this repository
-    # refuses (every action, even one inside another action, must be pinned to a commit). So this
-    # action caches Flutter and the pub packages itself, with a pinned actions/cache.
+    # Flutter itself, from its release tag. (subosito/flutter-action calls actions/cache by tag inside
+    # it, and this repository refuses any action that is not pinned to a commit, even inside another
+    # action. Installing Flutter is one git clone, so this action does it.)
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
-          ${{ runner.tool_cache }}/flutter/${{ inputs.flutter-version }}-${{ runner.os }}-${{ runner.arch }}
+          ${{ runner.tool_cache }}/flutter-${{ inputs.flutter-version }}
           ~/.pub-cache
         key: flutter-${{ inputs.flutter-version }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flutter/pubspec.lock') }}
         restore-keys: flutter-${{ inputs.flutter-version }}-${{ runner.os }}-${{ runner.arch }}-
-    - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-      with:
-        flutter-version: ${{ inputs.flutter-version }}
-        channel: stable
-        cache: false # cached by the step above
-        # Downloads Flutter only when this folder has none (a cache miss).
-        cache-path: ${{ runner.tool_cache }}/flutter/${{ inputs.flutter-version }}-${{ runner.os }}-${{ runner.arch }}
+    - name: Install Flutter ${{ inputs.flutter-version }}
+      shell: bash
+      env:
+        FLUTTER_DIR: ${{ runner.tool_cache }}/flutter-${{ inputs.flutter-version }}
+        FLUTTER_VERSION: ${{ inputs.flutter-version }}
+      run: |
+        # A cache hit already has it; otherwise clone the release tag (Flutter downloads Dart on first use).
+        if [ ! -x "$FLUTTER_DIR/bin/flutter" ]; then
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$FLUTTER_DIR"
+        fi
+        echo "$FLUTTER_DIR/bin" >> "$GITHUB_PATH"
+        echo "FLUTTER_ROOT=$FLUTTER_DIR" >> "$GITHUB_ENV"
+        "$FLUTTER_DIR/bin/flutter" --disable-analytics
+        "$FLUTTER_DIR/bin/flutter" --version
     - if: inputs.fastlane == 'true'
       uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
       with:
