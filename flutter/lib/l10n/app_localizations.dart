@@ -113,8 +113,8 @@ abstract class AppLocalizations {
   /// No description provided for @orderPlaced.
   ///
   /// In en, this message translates to:
-  /// **'{id}: {total} riel'**
-  String orderPlaced(String id, int total);
+  /// **'{id}: {total} riel, ready in {minutes} min'**
+  String orderPlaced(String id, int total, int minutes);
 
   /// No description provided for @orderFailed.
   ///

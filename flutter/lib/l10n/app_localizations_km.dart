@@ -20,8 +20,8 @@ class AppLocalizationsKm extends AppLocalizations {
   }
 
   @override
-  String orderPlaced(String id, int total) {
-    return '$id៖ $total រៀល';
+  String orderPlaced(String id, int total, int minutes) {
+    return '$id៖ $total រៀល រួចក្នុង $minutes នាទី';
   }
 
   @override

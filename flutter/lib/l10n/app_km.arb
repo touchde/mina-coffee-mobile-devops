@@ -2,7 +2,7 @@
   "@@locale": "km",
   "price": "{price} រៀល",
   "orderButton": "កុម្ម៉ង់ {count}",
-  "orderPlaced": "{id}៖ {total} រៀល",
+  "orderPlaced": "{id}៖ {total} រៀល រួចក្នុង {minutes} នាទី",
   "orderFailed": "កុម្ម៉ង់មិនបានទេ៖ {error}",
   "menuNotAvailable": "មិនអាចបង្ហាញម៉ឺនុយបានទេ៖ {error}",
   "yourOrders": "ការកុម្ម៉ង់របស់អ្នក",

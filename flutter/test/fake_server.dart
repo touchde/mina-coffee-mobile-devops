@@ -44,9 +44,10 @@ MockClient fakeServer() => MockClient((request) async {
     );
   }
   if (query.contains('placeOrder')) {
-    // Two lattes and a croissant: 14080 riel for a member, 17600 for a guest.
+    // Two lattes and a croissant: 14080 riel for a member, 17600 for a guest; ready in 9 minutes.
     return http.Response(
-      '{"data":{"placeOrder":{"id":"ORD-1001","total":${signedIn ? 14080 : 17600}}}}',
+      '{"data":{"placeOrder":{"id":"ORD-1001","total":${signedIn ? 14080 : 17600},'
+      '"readyInMinutes":9}}}',
       200,
     );
   }

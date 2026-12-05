@@ -34,7 +34,7 @@ void main() {
     ); // guests have no history
 
     await orderTwoLattesAndACroissant(tester);
-    expect(find.text('ORD-1001: 17600 riel'), findsOneWidget);
+    expect(find.text('ORD-1001: 17600 riel, ready in 9 min'), findsOneWidget);
   });
 
   testWidgets('a member signs in and gets 20% off', (tester) async {
@@ -52,7 +52,7 @@ void main() {
     expect(find.text('Dara, member (20% off)'), findsOneWidget);
     expect(await store.read(), 'token-dara'); // kept for the next launch
     await orderTwoLattesAndACroissant(tester);
-    expect(find.text('ORD-1001: 14080 riel'), findsOneWidget);
+    expect(find.text('ORD-1001: 14080 riel, ready in 9 min'), findsOneWidget);
   });
 
   testWidgets('a wrong PIN says why', (tester) async {
