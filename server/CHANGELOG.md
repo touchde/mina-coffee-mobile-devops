@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/server-v1.4.0...server-v1.5.0) (2026-12-05)
+
+
+### Features
+
+* **server:** the server says its version ([#87](https://github.com/touchde/mina-coffee-mobile-devops/issues/87)) ([cf1b13d](https://github.com/touchde/mina-coffee-mobile-devops/commit/cf1b13de08fb151c2d5bfd51be796b67853f2a4b))
+
 ## [1.4.0](https://github.com/touchde/mina-coffee-mobile-devops/compare/server-v1.3.0...server-v1.4.0) (2026-12-05)
 
 
