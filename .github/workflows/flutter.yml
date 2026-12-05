@@ -128,6 +128,12 @@ jobs:
       # The run number counts up by one for every run of this workflow: a new build number each time.
       - run: flutter build apk --flavor dev --dart-define-from-file=config/dev.json --build-number=${{ github.run_number }}
       - run: flutter build appbundle --flavor dev --dart-define-from-file=config/dev.json --build-number=${{ github.run_number }}
+      # A size budget: the APK may not grow past 50 MB without someone deciding it should.
+      - name: Check the APK size budget
+        run: |
+          size=$(stat --format=%s build/app/outputs/flutter-apk/app-dev-release.apk)
+          echo "APK size: $size bytes (budget: 50000000)" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$size" -le 50000000
       - uses: actions/upload-artifact@v7
         with:
           name: android-dev-${{ github.run_number }}
