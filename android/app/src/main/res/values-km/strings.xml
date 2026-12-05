@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="riel">%1$d រៀល</string>
+    <string name="add">បន្ថែម %1$s</string>
+    <string name="order">កុម្ម៉ង់ %1$d</string>
+    <string name="ordered">ការកុម្ម៉ង់ %1$s៖ %2$d រៀល រួចរាល់ក្នុង %3$d នាទី</string>
+    <string name="order_failed">មិនអាចកុម្ម៉ង់បានទេ៖ %1$s</string>
+    <string name="menu_failed">មិនអាចផ្ទុកម៉ឺនុយបានទេ៖ %1$s</string>
+</resources>

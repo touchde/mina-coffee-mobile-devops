@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "riel" has no plural form in English, so these are not plurals. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="riel" tools:ignore="PluralsCandidate">%1$d riel</string>
+    <string name="add">Add %1$s</string>
+    <string name="order">Order %1$d</string>
+    <string name="ordered" tools:ignore="PluralsCandidate">Order %1$s: %2$d riel, ready in %3$d minutes</string>
+    <string name="order_failed">Could not order: %1$s</string>
+    <string name="menu_failed">Could not load the menu: %1$s</string>
+</resources>
