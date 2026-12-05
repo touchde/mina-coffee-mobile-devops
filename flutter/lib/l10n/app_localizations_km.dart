@@ -87,4 +87,12 @@ class AppLocalizationsKm extends AppLocalizations {
   String updateRequired(String version) {
     return 'កំណែនេះ ($version) មិនអាចកុម្ម៉ង់បានទៀតទេ។ សូមដំឡើងកំណែថ្មីរបស់ Mina Coffee។';
   }
+
+  @override
+  String aboutVersions(String app, String server) {
+    return 'កម្មវិធី៖ $app\nម៉ាស៊ីនមេ៖ $server';
+  }
+
+  @override
+  String get serverVersionUnknown => 'មិនស្គាល់';
 }

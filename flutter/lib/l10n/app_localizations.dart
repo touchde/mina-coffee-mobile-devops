@@ -205,6 +205,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This version ({version}) can no longer order. Please update Mina Coffee.'**
   String updateRequired(String version);
+
+  /// No description provided for @aboutVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'App: {app}\nServer: {server}'**
+  String aboutVersions(String app, String server);
+
+  /// No description provided for @serverVersionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown'**
+  String get serverVersionUnknown;
 }
 
 class _AppLocalizationsDelegate

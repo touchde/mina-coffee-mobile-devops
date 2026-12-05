@@ -115,6 +115,15 @@ class _MenuScreenState extends State<MenuScreen> {
     if (mounted) setState(() => _memberName = null);
   }
 
+  // A server older than 1.5.0, or no network: null, shown as "unknown".
+  Future<String?> _serverVersion() async {
+    try {
+      return await widget.api.serverVersion();
+    } on Exception {
+      return null;
+    }
+  }
+
   int get _count => _basket.values.fold(0, (sum, n) => sum + n);
 
   Future<void> _order() async {
@@ -167,7 +176,16 @@ class _MenuScreenState extends State<MenuScreen> {
               context: context,
               builder: (_) => AlertDialog(
                 title: const Text('Mina Coffee'),
-                content: Text(widget.version),
+                // The app's version, and the server's: what support asks first.
+                content: FutureBuilder(
+                  future: _serverVersion(),
+                  builder: (context, snapshot) => Text(
+                    text.aboutVersions(
+                      widget.version,
+                      snapshot.data ?? text.serverVersionUnknown,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

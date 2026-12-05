@@ -95,7 +95,9 @@ void main() {
     expect(await store.read(), isNull);
   });
 
-  testWidgets('the About dialog shows the version', (tester) async {
+  testWidgets('the About dialog shows the app and server versions', (
+    tester,
+  ) async {
     await tester.pumpWidget(app(MemoryTokenStore()));
     await tester.pumpAndSettle();
 
@@ -103,7 +105,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mina Coffee'), findsWidgets);
     expect(
-      find.text('development build'),
+      find.text('App: development build\nServer: 1.5.0'),
       findsOneWidget,
     ); // no --dart-define in tests
   });

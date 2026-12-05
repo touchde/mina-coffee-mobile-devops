@@ -134,6 +134,12 @@ class MinaApi {
     }
   }
 
+  /// The server's version, such as "1.5.0"; needs server 1.5.0 or later.
+  Future<String> serverVersion() async {
+    final data = await _query('{ serverVersion }');
+    return data['serverVersion'] as String;
+  }
+
   Future<List<MenuItem>> menu() async {
     final data = await _query('{ menu { id name price } }');
     return (data['menu'] as List<dynamic>)

@@ -23,6 +23,9 @@ MockClient fakeServer({
       200,
     );
   }
+  if (query.contains('serverVersion')) {
+    return http.Response('{"data":{"serverVersion":"1.5.0"}}', 200);
+  }
   if (query.contains('reportError')) {
     return http.Response('{"data":{"reportError":true}}', 200);
   }
