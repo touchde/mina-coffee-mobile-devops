@@ -9,7 +9,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   http: 1.6.0
+  intl: ^0.20.3
   material_ui: ^1.1.0
 
 dev_dependencies:
@@ -18,4 +21,5 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  generate: true # makes the translations in lib/l10n into Dart code
   uses-material-design: true

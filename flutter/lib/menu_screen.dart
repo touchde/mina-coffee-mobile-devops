@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
 import 'history_screen.dart';
+import 'l10n/app_localizations.dart';
 
 class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key, required this.api});
@@ -30,22 +31,26 @@ class _MenuScreenState extends State<MenuScreen> {
       );
       setState(() {
         _basket.clear();
-        _message = '${order.id}: ${order.total} riel';
+        _message = AppLocalizations.of(context)
+            .orderPlaced(order.id, order.total);
       });
     } on Exception catch (error) {
-      setState(() => _message = 'Could not order: $error');
+      setState(
+        () => _message = AppLocalizations.of(context).orderFailed('$error'),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mina Coffee'),
         actions: [
           IconButton(
             icon: const Icon(Icons.receipt_long),
-            tooltip: 'Your orders',
+            tooltip: text.yourOrders,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) =>
@@ -59,7 +64,9 @@ class _MenuScreenState extends State<MenuScreen> {
         future: _menu,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Center(child: Text('Menu not available: ${snapshot.error}'));
+            return Center(
+              child: Text(text.menuNotAvailable('${snapshot.error}')),
+            );
           }
           final menu = snapshot.data;
           if (menu == null) {
@@ -68,14 +75,14 @@ class _MenuScreenState extends State<MenuScreen> {
           return ListView(
             children: [
               SwitchListTile(
-                title: const Text('Member (20% off)'),
+                title: Text(text.member),
                 value: _member,
                 onChanged: (value) => setState(() => _member = value),
               ),
               for (final item in menu)
                 ListTile(
                   title: Text(item.name),
-                  subtitle: Text('${item.price} riel'),
+                  subtitle: Text(text.price(item.price)),
                   trailing: Text('${_basket[item.id] ?? 0}'),
                   onTap: () => setState(() {
                     _basket.update(item.id, (n) => n + 1, ifAbsent: () => 1);
@@ -95,7 +102,7 @@ class _MenuScreenState extends State<MenuScreen> {
           ? null
           : FloatingActionButton.extended(
               onPressed: _order,
-              label: Text('Order $_count'),
+              label: Text(text.orderButton(_count)),
             ),
     );
   }

@@ -1,0 +1,60 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Khmer Central Khmer (`km`).
+class AppLocalizationsKm extends AppLocalizations {
+  AppLocalizationsKm([String locale = 'km']) : super(locale);
+
+  @override
+  String get member => 'សមាជិក (បញ្ចុះ 20%)';
+
+  @override
+  String price(int price) {
+    return '$price រៀល';
+  }
+
+  @override
+  String orderButton(int count) {
+    return 'កុម្ម៉ង់ $count';
+  }
+
+  @override
+  String orderPlaced(String id, int total) {
+    return '$id៖ $total រៀល';
+  }
+
+  @override
+  String orderFailed(String error) {
+    return 'កុម្ម៉ង់មិនបានទេ៖ $error';
+  }
+
+  @override
+  String menuNotAvailable(String error) {
+    return 'មិនអាចបង្ហាញម៉ឺនុយបានទេ៖ $error';
+  }
+
+  @override
+  String get yourOrders => 'ការកុម្ម៉ង់របស់អ្នក';
+
+  @override
+  String get noOrders => 'មិនទាន់មានការកុម្ម៉ង់នៅឡើយទេ';
+
+  @override
+  String ordersNotAvailable(String error) {
+    return 'មិនអាចបង្ហាញការកុម្ម៉ង់បានទេ៖ $error';
+  }
+
+  @override
+  String itemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count មុខ',
+    );
+    return '$_temp0';
+  }
+}

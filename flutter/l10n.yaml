@@ -1,0 +1,7 @@
+# Translations: the English file is the template; every other language has the same keys.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+# AppLocalizations.of(context) never returns null, so screens need no "!".
+nullable-getter: false
+format: true
