@@ -11,6 +11,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The token's permissions when a job does not say otherwise: read the code, nothing else.
+# Jobs that need more ask for it themselves.
+permissions:
+  contents: read
+
 jobs:
   # Every pull request runs this workflow, so the required check "server" always reports.
   changes:
@@ -21,8 +26,8 @@ jobs:
     outputs:
       server: ${{ steps.filter.outputs.server }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: dorny/paths-filter@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           filters: |
@@ -49,7 +54,7 @@ jobs:
       run:
         working-directory: server
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # In a container, the files belong to another user than the container's root, and git refuses them.
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: node --version
@@ -60,7 +65,7 @@ jobs:
       - run: npm audit --audit-level=high # fail on known high or critical vulnerabilities
       # Tests with a coverage minimum (90% of lines) and a JUnit results file.
       - run: npm run test:ci
-      - uses: dorny/test-reporter@v3
+      - uses: dorny/test-reporter@a43b3a5f7366b97d083190328d2c652e1a8b6aa2 # v3.0.0
         if: ${{ !cancelled() }} # report failed tests too
         with:
           name: Server tests (Node.js ${{ matrix.node }})
@@ -76,7 +81,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker build -t mina-coffee-server server
       - name: Start the image and ask it for the menu
         run: |

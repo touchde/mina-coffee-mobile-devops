@@ -4,13 +4,18 @@ name: Dependency review
 on:
   pull_request:
 
+# The token's permissions when a job does not say otherwise: read the code, nothing else.
+# Jobs that need more ask for it themselves.
+permissions:
+  contents: read
+
 jobs:
   dependencies:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/dependency-review-action@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           config-file: ./.github/dependency-review-config.yml
