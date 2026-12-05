@@ -1,0 +1,7 @@
+# Ruby tools for building and releasing the app. Install with `bundle install`; run with `bundle exec fastlane`.
+source "https://rubygems.org"
+
+gem "fastlane", "~> 2.242"
+
+plugins_path = File.join(File.dirname(__FILE__), "fastlane", "Pluginfile")
+eval_gemfile(plugins_path) if File.exist?(plugins_path)

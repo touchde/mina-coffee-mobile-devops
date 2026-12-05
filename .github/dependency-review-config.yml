@@ -28,3 +28,18 @@ allow-dependencies-licenses:
   - pkg:pub/record_use
   - pkg:pub/win32
   - pkg:pub/yaml
+# Ruby gems that Fastlane needs (flutter/Gemfile.lock). They are build tools: they run on our
+# computers and runners and are never shipped inside the app. Their licenses (Ruby, MPL-2.0 for
+# domain_name, "GPL-2.0-only OR Ruby", where we use the Ruby license) were read by hand.
+  - pkg:gem/csv
+  - pkg:gem/domain_name
+  - pkg:gem/fastlane-sirp
+  - pkg:gem/highline
+  - pkg:gem/io-console
+  - pkg:gem/irb
+  - pkg:gem/json
+  - pkg:gem/nkf
+  - pkg:gem/prettyprint
+  - pkg:gem/pstore
+  - pkg:gem/rdoc
+  - pkg:gem/reline

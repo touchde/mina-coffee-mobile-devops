@@ -1,0 +1,56 @@
+# Lanes for building the Flutter app. Actions run in the project folder (flutter/), but
+# the Fastfile's own code, sh() included, runs in fastlane/: in_project() moves up first.
+
+def in_project(&block)
+  Dir.chdir("..", &block)
+end
+
+# The build number: the number of commits on the current branch. It grows with every
+# merge to main, and every workflow and computer that builds the same commit gets the same number.
+def build_number
+  shallow = sh("git", "rev-parse", "--is-shallow-repository", log: false).strip # works in any folder of the repository
+  UI.user_error!("Shallow clone: fetch the whole history (fetch-depth: 0) so the commits can be counted") if shallow == "true"
+  number_of_commits.to_s
+end
+
+# The version name from pubspec.yaml, such as 0.1.0.
+def version_name
+  flutter_version(pubspec_location: "pubspec.yaml")["version_name"]
+end
+
+desc "Print the version name and build number"
+lane :version do
+  UI.message("Version #{version_name}, build #{build_number}")
+end
+
+platform :android do
+  desc "Build the app bundle and APK of a flavor: fastlane android build flavor:prod"
+  lane :build do |options|
+    flavor = options.fetch(:flavor, "dev")
+    name = version_name
+    number = build_number
+    in_project do
+      %w[appbundle apk].each do |target|
+        sh("flutter", "build", target, "--flavor", flavor,
+           "--dart-define-from-file=config/#{flavor}.json",
+           "--build-name=#{name}", "--build-number=#{number}",
+           "--dart-define=APP_VERSION=#{name} (#{number})")
+      end
+    end
+  end
+end
+
+platform :ios do
+  desc "Build the iOS app of a flavor without signing: fastlane ios build flavor:dev"
+  lane :build do |options|
+    flavor = options.fetch(:flavor, "dev")
+    name = version_name
+    number = build_number
+    in_project do
+      sh("flutter", "build", "ios", "--flavor", flavor, "--release", "--no-codesign",
+         "--dart-define-from-file=config/#{flavor}.json",
+         "--build-name=#{name}", "--build-number=#{number}",
+         "--dart-define=APP_VERSION=#{name} (#{number})")
+    end
+  end
+end
