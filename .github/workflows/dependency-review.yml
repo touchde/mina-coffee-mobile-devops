@@ -1,0 +1,17 @@
+# New dependencies in a pull request: no known vulnerabilities, and only licenses the project accepts.
+name: Dependency review
+
+on:
+  pull_request:
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: moderate
+          allow-licenses: MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, 0BSD, BlueOak-1.0.0, Python-2.0, CC0-1.0
