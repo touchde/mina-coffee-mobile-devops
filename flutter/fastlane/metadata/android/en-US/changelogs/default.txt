@@ -1,2 +1,2 @@
 New in this version:
-- After you order, the app tells you how many minutes until your order is ready.
+- Your basket is kept when you close the app, so you can finish your order later.
