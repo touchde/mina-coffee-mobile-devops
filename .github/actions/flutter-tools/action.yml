@@ -29,7 +29,7 @@ runs:
         java-version: 21
     - if: inputs.android == 'true'
       # caches Gradle's downloads and build outputs
-      uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
     # Flutter itself, from its release tag. (subosito/flutter-action calls actions/cache by tag inside
     # it, and this repository refuses any action that is not pinned to a commit, even inside another
     # action. Installing Flutter is one git clone, so this action does it.)
@@ -55,7 +55,7 @@ runs:
         "$FLUTTER_DIR/bin/flutter" --disable-analytics
         "$FLUTTER_DIR/bin/flutter" --version
     - if: inputs.fastlane == 'true'
-      uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+      uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
       with:
         working-directory: flutter
         bundler-cache: true
